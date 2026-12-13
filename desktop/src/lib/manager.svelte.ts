@@ -11,7 +11,10 @@ export type Page = (typeof pages)[number];
 export const pageIcons: Record<Page, string> = {
   overview: "gauge", tailnets: "grid", devices: "computer", "exit-node": "globe", settings: "gear", logs: "terminal",
 };
-export const pageTitle = (page: Page) => (page[0].toUpperCase() + page.slice(1)).replace("-", " ");
+const pageTitles: Record<Page, string> = {
+  overview: "概览", tailnets: "Tailnets", devices: "设备", "exit-node": "出口节点", settings: "设置", logs: "日志",
+};
+export const pageTitle = (page: Page) => pageTitles[page];
 
 export function isPage(s: string | null | undefined): s is Page {
   return pages.includes(s as Page);
@@ -113,7 +116,7 @@ export class Manager {
         this.addedLoginURL = st.auth_url;
       } else {
         this.showAdd = false;
-        this.message = `Joined ${name}.`;
+        this.message = `已加入 ${name}。`;
       }
       this.newName = "";
       this.newControl = "";
@@ -122,46 +125,46 @@ export class Manager {
   }
 
   remove(name: string) {
-    return this.run(`Removed ${name}. This device is signed out of it.`, async () => {
+    return this.run(`已移除 ${name}，本设备已退出登录。`, async () => {
       await send("DELETE", `tailnets/${encodeURIComponent(name)}`);
     });
   }
 
   logout(name: string) {
-    return this.run(`Logged out of ${name}. Log in again to rejoin.`, async () => {
+    return this.run(`已退出 ${name}。重新登录即可再次加入。`, async () => {
       await send("POST", `tailnets/${encodeURIComponent(name)}/logout`);
     });
   }
 
   saveSettings() {
-    return this.run("Saved. Restart the service to apply.", async () => {
+    return this.run("已保存。重启服务后生效。", async () => {
       await send("PUT", "settings", { tun: this.tun, auto_update: this.autoUpdate, hostname: this.hostname });
       this.restartPending = true;
     });
   }
 
   restartService() {
-    return this.run("Restarting the service…", async () => {
+    return this.run("正在重启服务…", async () => {
       await send("POST", "restart");
       this.restartPending = false;
     });
   }
 
   repair() {
-    return this.run("Routes and DNS re-applied, DNS cache flushed.", async () => {
+    return this.run("已重新应用路由和 DNS，并刷新 DNS 缓存。", async () => {
       await send("POST", "repair");
     });
   }
 
   checkForUpdates() {
-    return this.run("Checking for updates…", async () => {
+    return this.run("正在检查更新…", async () => {
       await send("POST", "update");
     });
   }
 
   installService() {
     return this.run(null, async () => {
-      this.message = "Installing the service…";
+      this.message = "正在安装服务…";
       this.message = await invoke<string>("install_service");
     });
   }
@@ -170,7 +173,7 @@ export class Manager {
     try {
       this.loginItem = await invoke<boolean>("set_autostart", { on });
     } catch (e) {
-      this.error = `Start at login: ${e}`;
+      this.error = `登录时启动：${e}`;
     }
   }
 
@@ -180,7 +183,7 @@ export class Manager {
 
   async copy(s: string) {
     await invoke("copy_text", { text: s });
-    this.message = "Copied to clipboard.";
+    this.message = "已复制到剪贴板。";
   }
 }
 

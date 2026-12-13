@@ -115,7 +115,7 @@ type TailnetConfig struct {
 // save a config the next start would refuse.
 func (t *TailnetConfig) checkInbound() error {
 	if t.ShieldsUp && len(t.Serve) > 0 {
-		return errors.New("shields_up blocks incoming connections, so nothing could reach its serve entries; drop one of them")
+		return errors.New("shields_up 会阻断所有入站连接，serve 条目将无人能访问；请去掉其中一项")
 	}
 	return nil
 }
@@ -168,31 +168,31 @@ func (c *Config) Normalize() error {
 		c.TUN.Range = "198.18.0.0/15"
 	}
 	if p, err := netip.ParsePrefix(c.TUN.Range); err != nil || !p.Addr().Is4() || p.Bits() > 24 {
-		return fmt.Errorf("config: tun.fake_range %q must be an IPv4 prefix of /24 or larger", c.TUN.Range)
+		return fmt.Errorf("配置：tun.fake_range %q 必须是 /24 或更大的 IPv4 前缀", c.TUN.Range)
 	}
 	if len(c.Tailnets) == 0 {
-		return fmt.Errorf("config: no tailnets")
+		return fmt.Errorf("配置：没有 tailnet")
 	}
 	seen, states := map[string]bool{}, map[string]string{}
 	for i := range c.Tailnets {
 		t := &c.Tailnets[i]
 		t.Name = strings.ToLower(t.Name)
 		if t.Name == "" || strings.ContainsAny(t.Name, ". /") {
-			return fmt.Errorf("config: tailnet %d: name must be a single DNS label", i)
+			return fmt.Errorf("配置：第 %d 个 tailnet：name 必须是单个 DNS 标签", i)
 		}
 		if seen[t.Name] {
-			return fmt.Errorf("config: duplicate tailnet %q", t.Name)
+			return fmt.Errorf("配置：tailnet %q 重复", t.Name)
 		}
 		seen[t.Name] = true
 		if t.State == "" {
 			t.State = t.Name
 		}
 		if validName(t.State) != "" {
-			return fmt.Errorf("config: tailnet %q: state %q must be a single directory name", t.Name, t.State)
+			return fmt.Errorf("配置：tailnet %q：state %q 必须是单个目录名", t.Name, t.State)
 		}
 		// Case-blind: on macOS and Windows "Work" and "work" are one folder.
 		if other, ok := states[strings.ToLower(t.State)]; ok {
-			return fmt.Errorf("config: tailnets %q and %q share the state %q; each needs its own login", other, t.Name, t.State)
+			return fmt.Errorf("配置：tailnet %q 和 %q 共用 state %q；每个 tailnet 需要各自的登录", other, t.Name, t.State)
 		}
 		states[strings.ToLower(t.State)] = t.Name
 		if v, ok := strings.CutPrefix(t.AuthKey, "env:"); ok {
@@ -202,15 +202,15 @@ func (c *Config) Normalize() error {
 			t.Hostname = c.Hostname
 		}
 		if err := normalizeServes(t.Serve); err != nil {
-			return fmt.Errorf("config: tailnet %q: %w", t.Name, err)
+			return fmt.Errorf("配置：tailnet %q：%w", t.Name, err)
 		}
 		if err := t.checkInbound(); err != nil {
-			return fmt.Errorf("config: tailnet %q: %w", t.Name, err)
+			return fmt.Errorf("配置：tailnet %q：%w", t.Name, err)
 		}
 	}
 	for k, v := range c.Pins {
 		if !seen[strings.ToLower(v)] {
-			return fmt.Errorf("config: pin %q -> unknown tailnet %q", k, v)
+			return fmt.Errorf("配置：pin %q 指向未知的 tailnet %q", k, v)
 		}
 	}
 	if e := c.ExitNode; e != nil {
@@ -219,9 +219,9 @@ func (c *Config) Normalize() error {
 		case e.Tailnet == "" && e.Node == "":
 			c.ExitNode = nil
 		case !seen[e.Tailnet]:
-			return fmt.Errorf("config: exit_node: unknown tailnet %q", e.Tailnet)
+			return fmt.Errorf("配置：exit_node：未知的 tailnet %q", e.Tailnet)
 		case e.Node == "":
-			return fmt.Errorf("config: exit_node: no node")
+			return fmt.Errorf("配置：exit_node：未指定节点")
 		}
 	}
 	return nil
@@ -251,7 +251,7 @@ func (c *Config) NewState(stateDir, name string) (string, error) {
 		if strings.Contains(s, "..") || validName(s) != "" {
 			// Names are checked before they get here; this keeps the
 			// path inside state_dir regardless.
-			return true, fmt.Errorf("invalid tailnet name %q", s)
+			return true, fmt.Errorf("tailnet 名称 %q 无效", s)
 		}
 		_, err := os.Lstat(filepath.Join(stateDir, s))
 		if os.IsNotExist(err) {
@@ -259,7 +259,7 @@ func (c *Config) NewState(stateDir, name string) (string, error) {
 		}
 		if err != nil {
 			// Say so rather than guess: every name would look taken.
-			return true, fmt.Errorf("state directory: %w", err)
+			return true, fmt.Errorf("state 目录：%w", err)
 		}
 		return true, nil
 	}

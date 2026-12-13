@@ -131,7 +131,7 @@ func (t *Tailnet) start(ctx context.Context) error {
 		prefs.ShieldsUpSet = true
 	}
 	if _, err := lc.EditPrefs(ctx, prefs); err != nil {
-		return fmt.Errorf("%s: set prefs: %w", t.cfg.Name, err)
+		return fmt.Errorf("%s：设置 prefs 失败：%w", t.cfg.Name, err)
 	}
 	go t.watch(ctx)
 	return nil
@@ -356,11 +356,11 @@ func (t *Tailnet) syncExitNode(ctx context.Context, snap Snapshot) bool {
 	if want != "" {
 		switch p := findPeer(snap.Peers, want); {
 		case p == nil && !snap.Running:
-			why = "tailnet " + t.cfg.Name + " is not running"
+			why = "tailnet " + t.cfg.Name + " 未在运行"
 		case p == nil:
-			why = fmt.Sprintf("no device %q in tailnet %s", want, t.cfg.Name)
+			why = fmt.Sprintf("tailnet %s 中没有设备 %q", want, t.cfg.Name)
 		case !p.Exit:
-			why = fmt.Sprintf("%s does not offer itself as an exit node", p.Name)
+			why = fmt.Sprintf("%s 未提供出口节点服务", p.Name)
 		default:
 			// Not refused when it looks offline: Mullvad's nodes don't
 			// report presence. The status shows it either way.
@@ -434,7 +434,7 @@ func (t *Tailnet) exitReady() (bool, string) {
 		return false, "no exit node"
 	}
 	if !t.snap.Running || !t.Enabled() {
-		return false, "tailnet " + t.cfg.Name + " is not running"
+		return false, "tailnet " + t.cfg.Name + " 未在运行"
 	}
 	if t.exitErr != "" {
 		return false, t.exitErr
@@ -468,7 +468,7 @@ func (t *Tailnet) Snapshot() Snapshot {
 
 func (t *Tailnet) Dial(ctx context.Context, network, addr string) (net.Conn, error) {
 	if !t.Enabled() {
-		return nil, fmt.Errorf("tailnet %s is disabled", t.cfg.Name)
+		return nil, fmt.Errorf("tailnet %s 已禁用", t.cfg.Name)
 	}
 	c, err := t.srv.Dial(ctx, network, addr)
 	if err != nil {
@@ -519,10 +519,10 @@ func (t *Tailnet) setEnabled(ctx context.Context, on bool) error {
 // a fresh login URL in the status.
 func (t *Tailnet) logout(ctx context.Context) error {
 	if t.lc == nil {
-		return fmt.Errorf("tailnet %s is not running", t.cfg.Name)
+		return fmt.Errorf("tailnet %s 未在运行", t.cfg.Name)
 	}
 	if err := t.lc.Logout(ctx); err != nil {
-		return fmt.Errorf("%s: log out: %w", t.cfg.Name, err)
+		return fmt.Errorf("%s：退出登录失败：%w", t.cfg.Name, err)
 	}
 	t.logf("logged out")
 	// Logging out deletes the node's profile, prefs and all; without
@@ -535,11 +535,11 @@ func (t *Tailnet) logout(ctx context.Context) error {
 	prefs.RouteAll = true
 	prefs.ShieldsUp = t.cfg.ShieldsUp
 	if err := t.lc.Start(ctx, ipn.Options{UpdatePrefs: prefs, AuthKey: t.cfg.AuthKey}); err != nil {
-		return fmt.Errorf("%s: log in again: %w", t.cfg.Name, err)
+		return fmt.Errorf("%s：重新登录失败：%w", t.cfg.Name, err)
 	}
 	if t.cfg.AuthKey == "" {
 		if err := t.lc.StartLoginInteractive(ctx); err != nil {
-			return fmt.Errorf("%s: log in again: %w", t.cfg.Name, err)
+			return fmt.Errorf("%s：重新登录失败：%w", t.cfg.Name, err)
 		}
 	}
 	t.refresh(ctx)
@@ -576,7 +576,7 @@ func (t *Tailnet) Resolve(ctx context.Context, name string) ([]netip.Addr, error
 	}
 	if len(out) == 0 {
 		if firstErr == nil {
-			firstErr = fmt.Errorf("%s: %w in tailnet %s", name, ErrNoSuchHost, t.cfg.Name)
+			firstErr = fmt.Errorf("%s：%w（tailnet %s）", name, ErrNoSuchHost, t.cfg.Name)
 		}
 		return nil, firstErr
 	}
@@ -636,7 +636,7 @@ func (t *Tailnet) Resolvers(name string) []netip.AddrPort {
 func (t *Tailnet) resolveVia(ctx context.Context, name string, resolvers []netip.AddrPort) ([]netip.Addr, error) {
 	ips, err := lookupVia(ctx, name, resolvers, t.DialResolver)
 	if err != nil {
-		return nil, fmt.Errorf("%s via %s split DNS: %w", name, t.cfg.Name, err)
+		return nil, fmt.Errorf("%s 经 %s 的 split DNS 解析失败：%w", name, t.cfg.Name, err)
 	}
 	return ips, nil
 }
@@ -687,7 +687,7 @@ func (t *Tailnet) owns(ip netip.Addr) bool {
 // ErrNoSuchHost is a definite "this name doesn't exist" from a tailnet's
 // DNS, as opposed to a lookup that failed (tailnet reconnecting, resolver
 // unreachable), which is worth retrying.
-var ErrNoSuchHost = errors.New("no such host")
+var ErrNoSuchHost = errors.New("主机不存在")
 
 // IsNotFound reports whether err means the name definitely doesn't exist.
 func IsNotFound(err error) bool {
@@ -789,7 +789,7 @@ func (t *Tailnet) Status() TailnetStatus {
 			s.Online++
 		}
 		for _, r := range p.Routes {
-			s.Routes = append(s.Routes, r.String()+" via "+p.Name)
+			s.Routes = append(s.Routes, r.String()+" 经 "+p.Name)
 		}
 	}
 	return s

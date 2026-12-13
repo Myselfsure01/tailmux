@@ -9,8 +9,8 @@
   let e = $derived(store.exit);
 </script>
 
-<PageHeader title="Exit node" subtitle="Route internet traffic through another device.">
-  <input class="field search" bind:value={query} aria-label="Search exit nodes" placeholder="Search devices, countries and cities" type="search" autocomplete="off" />
+<PageHeader title="出口节点" subtitle="通过另一台设备路由互联网流量。">
+  <input class="field search" bind:value={query} aria-label="搜索出口节点" placeholder="搜索设备、国家和城市" type="search" autocomplete="off" />
 </PageHeader>
 <div class="scroll">
   <div class="body">
@@ -18,23 +18,23 @@
       <span class="ic" class:on={e?.active} class:warn={e !== null && !e.active}><Icon name={e && !e.active ? "warning" : "globe"} size={18} /></span>
       <div class="text">
         {#if !e}
-          <div class="title">No exit node</div>
-          <div class="sub secondary">Internet traffic goes out through this network directly.</div>
+          <div class="title">未设置出口节点</div>
+          <div class="sub secondary">互联网流量直接通过当前网络出站。</div>
         {:else}
           <div class="title">{exitLabel(e)} <span class="tn secondary">· {e.tailnet}</span></div>
           {#if e.active}
-            <div class="sub secondary">Everything no tailnet claims leaves through {e.fqdn || e.node}. The local network stays direct.</div>
+            <div class="sub secondary">未被任何 tailnet 认领的流量经 {e.fqdn || e.node} 出站，本地网络保持直连。</div>
           {:else}
-            <div class="sub warn">{e.error ?? "Not usable right now."}</div>
-            <div class="sub secondary">Until it works again, traffic no tailnet claims is blocked rather than going out directly.</div>
+            <div class="sub warn">{e.error ?? "当前不可用。"}</div>
+            <div class="sub secondary">在恢复可用之前，未被任何 tailnet 认领的流量将被阻断，而不会直接出站。</div>
           {/if}
         {/if}
       </div>
       <span class="spacer"></span>
-      {#if e}<span class="state" style:color={e.active ? "var(--green)" : "var(--orange)"}>{e.active ? "Active" : "Not active"}</span>{/if}
+      {#if e}<span class="state" style:color={e.active ? "var(--green)" : "var(--orange)"}>{e.active ? "生效中" : "未生效"}</span>{/if}
     </div>
     {#if !store.status?.tun}
-      <div class="note secondary">Proxy mode: only apps using the SOCKS5 or HTTP proxy go through the exit node. Turn on TUN mode in Settings to cover every app.</div>
+      <div class="note secondary">代理模式：只有使用 SOCKS5 或 HTTP 代理的应用才会经出口节点出站。在设置中开启 TUN 模式可覆盖所有应用。</div>
     {/if}
     <div class="choices"><ExitList {query} /></div>
   </div>

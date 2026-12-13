@@ -183,7 +183,7 @@ func (m *Mux) serveStats(w http.ResponseWriter, r *http.Request) {
 // this server never approves).
 func (m *Mux) serveToggle(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("X-Tailmux") == "" {
-		http.Error(w, "missing X-Tailmux header", http.StatusForbidden)
+		http.Error(w, "缺少 X-Tailmux 请求头", http.StatusForbidden)
 		return
 	}
 	on := r.PathValue("action") == "enable"

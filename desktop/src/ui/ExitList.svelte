@@ -30,10 +30,10 @@
     if (n && !store.exitPending) void store.setExitNode({ tailnet: n.tailnet, node: nodeRef(n) }, key);
   }
   const has = (nodes: ExitNodeInfo[]) => nodes.some((n) => n.selected);
-  const servers = (n: number) => `${n} server${n === 1 ? "" : "s"}`;
+  const servers = (n: number) => `${n} 台服务器`;
   // A country's trailing text: its cities, or the one city's servers.
   const countryTrail = (c: ExitCountry) =>
-    c.cities.length > 1 ? `${c.cities.length} cities` : c.cities[0].name === c.name ? servers(c.nodes.length) : `${c.cities[0].name} · ${servers(c.nodes.length)}`;
+    c.cities.length > 1 ? `${c.cities.length} 个城市` : c.cities[0].name === c.name ? servers(c.nodes.length) : `${c.cities[0].name} · ${servers(c.nodes.length)}`;
 </script>
 
 {#snippet check(on: boolean)}
@@ -48,7 +48,7 @@
     <span class="dot" style:background={n.online ? "var(--green)" : n.mullvad ? "transparent" : "rgb(var(--fg-rgb) / 0.2)"}></span>
     <span class="label">{label}</span>
     <span class="spacer"></span>
-    {#if !n.online && !n.mullvad}<span class="trail secondary">offline</span>{/if}
+    {#if !n.online && !n.mullvad}<span class="trail secondary">离线</span>{/if}
   </button>
 {/snippet}
 
@@ -56,7 +56,7 @@
   {@const b = best(nodes)}
   <button class="opt" style:padding-left="{8 + depth * 18}px" class:pending={store.exitPending === key} onclick={() => pick(b, key)} title={b?.fqdn}>
     {@render check(false)}
-    <span class="label">Best available</span>
+    <span class="label">最佳可用</span>
     <span class="spacer"></span>
     {#if b}<span class="trail secondary">{shortName(b)}</span>{/if}
   </button>
@@ -68,9 +68,9 @@
   {#if !searching}
     <button class="opt" class:pending={store.exitPending === "none"} onclick={() => { if (!store.exitPending) void store.setExitNode(null, "none"); }}>
       {@render check(!store.exit)}
-      <span class="label">None</span>
+      <span class="label">无</span>
       <span class="spacer"></span>
-      <span class="trail secondary">use this network directly</span>
+      <span class="trail secondary">直接使用当前网络</span>
     </button>
   {/if}
 
@@ -138,11 +138,11 @@
   {/if}
 
   {#if store.exitNodes === null}
-    <div class="empty secondary">Loading…</div>
+    <div class="empty secondary">加载中…</div>
   {:else if total === 0}
-    <div class="empty secondary">No exit nodes yet. Devices in your tailnets that offer to be an exit node, and Mullvad locations, show up here.</div>
+    <div class="empty secondary">暂无出口节点。你的 tailnet 中提供出口节点的设备，以及 Mullvad 的节点位置，会显示在这里。</div>
   {:else if searching && !groups.own.length && !groups.countries.length}
-    <div class="empty secondary">Nothing matches.</div>
+    <div class="empty secondary">没有匹配项。</div>
   {/if}
 </div>
 

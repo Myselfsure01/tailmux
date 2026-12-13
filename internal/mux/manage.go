@@ -21,7 +21,7 @@ import (
 // validName reports a problem with a tailnet name, or "".
 func validName(name string) string {
 	if name == "" || strings.ContainsAny(name, ". /\t\\") {
-		return "the name must be one word, without dots or spaces"
+		return "名称必须是一个词，不能包含点或空格"
 	}
 	return ""
 }
@@ -49,7 +49,7 @@ func (m *Mux) AddTailnet(tc TailnetConfig) (*Tailnet, error) {
 	m.tmu.Lock()
 	if m.byName[tc.Name] != nil {
 		m.tmu.Unlock()
-		return nil, fmt.Errorf("a tailnet named %q already exists", tc.Name)
+		return nil, fmt.Errorf("名为 %q 的 tailnet 已存在", tc.Name)
 	}
 	prio := 0
 	inUse := &Config{}
@@ -83,7 +83,7 @@ func (m *Mux) AddTailnet(tc TailnetConfig) (*Tailnet, error) {
 		raw.Serve = rawServe
 		c.Tailnets = append(c.Tailnets, raw)
 	}); err != nil {
-		return t, fmt.Errorf("joined, but saving the config failed: %w", err)
+		return t, fmt.Errorf("已加入，但保存配置失败：%w", err)
 	}
 	return t, nil
 }
@@ -244,7 +244,7 @@ func (m *Mux) configView() (ConfigView, error) {
 // something, so a web page can't reach them with a cross-site request.
 func guard(w http.ResponseWriter, r *http.Request) bool {
 	if r.Header.Get("X-Tailmux") == "" {
-		http.Error(w, "missing X-Tailmux header", http.StatusForbidden)
+		http.Error(w, "缺少 X-Tailmux 请求头", http.StatusForbidden)
 		return false
 	}
 	return true
@@ -265,7 +265,7 @@ func (m *Mux) serveAddTailnet(w http.ResponseWriter, r *http.Request) {
 	}
 	var tc TailnetConfig
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&tc); err != nil {
-		http.Error(w, "bad JSON: "+err.Error(), http.StatusBadRequest)
+		http.Error(w, "JSON 格式错误："+err.Error(), http.StatusBadRequest)
 		return
 	}
 	t, err := m.AddTailnet(tc)
@@ -319,7 +319,7 @@ func (m *Mux) serveLogout(w http.ResponseWriter, r *http.Request) {
 	// As with adding one, wait briefly so the reply carries the login URL.
 	t := m.get(name)
 	if t == nil {
-		http.Error(w, "removed while logging out", http.StatusNotFound)
+		http.Error(w, "退出登录期间已被移除", http.StatusNotFound)
 		return
 	}
 	deadline := time.Now().Add(5 * time.Second)
@@ -338,7 +338,7 @@ func (m *Mux) serveSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	var s Settings
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&s); err != nil {
-		http.Error(w, "bad JSON: "+err.Error(), http.StatusBadRequest)
+		http.Error(w, "JSON 格式错误："+err.Error(), http.StatusBadRequest)
 		return
 	}
 	if err := m.SetSettings(s); err != nil {
@@ -353,7 +353,7 @@ func (m *Mux) serveRestart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if m.Restart == nil {
-		http.Error(w, "restart not supported", http.StatusNotImplemented)
+		http.Error(w, "不支持重启", http.StatusNotImplemented)
 		return
 	}
 	w.WriteHeader(http.StatusAccepted)

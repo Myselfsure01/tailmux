@@ -19,5 +19,5 @@ func runService(args []string) error {
 	case "status":
 		return serviceStatus()
 	}
-	return fmt.Errorf("usage: tailmux service install|uninstall|status")
+	return fmt.Errorf("用法：tailmux service install|uninstall|status")
 }

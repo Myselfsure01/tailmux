@@ -77,7 +77,7 @@
 
 <div class="chart" class:card={!embedded} class:embedded>
   {#if !embedded}
-  <div class="title secondary">Throughput</div>
+  <div class="title secondary">吞吐量</div>
   {/if}
   <div class="plot" bind:clientWidth={width} style:height="{height}px">
     <svg {width} {height}>

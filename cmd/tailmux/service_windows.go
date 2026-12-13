@@ -96,7 +96,7 @@ func (h handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<-
 
 func serviceInstall() error {
 	if !privileged() {
-		return fmt.Errorf("run from an Administrator prompt: tailmux service install")
+		return fmt.Errorf("请在管理员命令提示符中运行：tailmux service install")
 	}
 	dir := filepath.Join(programFiles(), "tailmux")
 	bin, err := installBinary(filepath.Join(dir, "tailmux.exe"))
@@ -138,7 +138,7 @@ func serviceInstall() error {
 	} else {
 		s, err = m.CreateService(serviceName, bin, mgr.Config{
 			DisplayName: "tailmux",
-			Description: "Be on all your tailnets at once.",
+			Description: "同时加入你的所有 tailnet。",
 			StartType:   mgr.StartAutomatic,
 		}, args...)
 		if err != nil {
@@ -154,9 +154,9 @@ func serviceInstall() error {
 	}, 3600)
 	s.SetRecoveryActionsOnNonCrashFailures(true)
 	if err := s.Start(); err != nil {
-		return fmt.Errorf("start: %w", err)
+		return fmt.Errorf("启动：%w", err)
 	}
-	fmt.Printf("tailmux is running as a service (config %s)\n", systemConfigPath())
+	fmt.Printf("tailmux 正在作为服务运行（配置 %s）\n", systemConfigPath())
 	return nil
 }
 
@@ -180,7 +180,7 @@ func waitStopped(s *mgr.Service) {
 
 func serviceUninstall() error {
 	if !privileged() {
-		return fmt.Errorf("run from an Administrator prompt: tailmux service uninstall")
+		return fmt.Errorf("请在管理员命令提示符中运行：tailmux service uninstall")
 	}
 	m, err := mgr.Connect()
 	if err != nil {
@@ -189,7 +189,7 @@ func serviceUninstall() error {
 	defer m.Disconnect()
 	s, err := m.OpenService(serviceName)
 	if err != nil {
-		fmt.Println("not installed")
+		fmt.Println("未安装")
 		return nil
 	}
 	defer s.Close()
@@ -198,7 +198,7 @@ func serviceUninstall() error {
 	if err := s.Delete(); err != nil {
 		return err
 	}
-	fmt.Printf("service removed; %s is kept\n", filepath.Dir(systemConfigPath()))
+	fmt.Printf("服务已移除；%s 已保留\n", filepath.Dir(systemConfigPath()))
 	return nil
 }
 
@@ -210,7 +210,7 @@ func serviceStatus() error {
 	defer m.Disconnect()
 	s, err := m.OpenService(serviceName)
 	if err != nil {
-		fmt.Println("not installed")
+		fmt.Println("未安装")
 		return nil
 	}
 	defer s.Close()
@@ -218,8 +218,8 @@ func serviceStatus() error {
 	if err != nil {
 		return err
 	}
-	state := map[svc.State]string{svc.Running: "running", svc.Stopped: "stopped", svc.StartPending: "starting", svc.StopPending: "stopping"}[st.State]
-	fmt.Printf("installed, %s\n", state)
+	state := map[svc.State]string{svc.Running: "运行中", svc.Stopped: "已停止", svc.StartPending: "正在启动", svc.StopPending: "正在停止"}[st.State]
+	fmt.Printf("已安装，%s\n", state)
 	return nil
 }
 

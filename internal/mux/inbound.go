@@ -83,7 +83,7 @@ func lanAddrs() ([]netip.Addr, error) {
 		}
 	}
 	if len(ips) == 0 {
-		return nil, errors.New("no LAN address")
+		return nil, errors.New("没有可用的局域网地址")
 	}
 	return ips, nil
 }

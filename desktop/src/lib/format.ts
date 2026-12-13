@@ -39,22 +39,30 @@ export function needsLogin(t: TailnetStatus): boolean {
 
 /// The row's status line, as in PanelView.swift.
 export function detail(t: TailnetStatus): string {
-  if (!t.enabled) return "Off";
-  if (t.auth_url) return "Needs login · click to sign in";
-  if (needsSignature(t)) return "Needs signing · click to copy command";
-  if (t.error) return "Error · hover for details";
+  if (!t.enabled) return "已关闭";
+  if (t.auth_url) return "需要登录 · 点击登录";
+  if (needsSignature(t)) return "需要签名 · 点击复制命令";
+  if (t.error) return "错误 · 悬停查看详情";
   switch (t.state) {
     case "Running": {
-      let s = `${t.online}/${t.peers} online`;
+      let s = `${t.online}/${t.peers} 在线`;
       const routes = t.routes?.length ?? 0;
-      if (routes > 0) s += ` · ${routes} route${routes === 1 ? "" : "s"}`;
+      if (routes > 0) s += ` · ${routes} 条路由`;
       return s;
     }
     case "Starting":
     case "NoState":
     case undefined:
     case "":
-      return "Connecting…";
+      return "连接中…";
+    case "Stopped":
+      return "已停止";
+    case "NeedsLogin":
+      return "需要登录";
+    case "NeedsMachineAuth":
+      return "需要设备授权";
+    case "InUseOtherUser":
+      return "其他用户正在使用";
     default:
       return t.state;
   }
@@ -62,18 +70,26 @@ export function detail(t: TailnetStatus): string {
 
 /// The card's state word, as in MainWindow.swift.
 export function stateWord(t: TailnetStatus): string {
-  if (!t.enabled) return "Off";
-  if (t.auth_url) return "Needs login";
-  if (needsSignature(t)) return "Needs signing";
-  if (t.error) return "Error";
+  if (!t.enabled) return "已关闭";
+  if (t.auth_url) return "需要登录";
+  if (needsSignature(t)) return "需要签名";
+  if (t.error) return "错误";
   switch (t.state) {
     case "Running":
-      return "Connected";
+      return "已连接";
     case "Starting":
     case "NoState":
     case undefined:
     case "":
-      return "Connecting…";
+      return "连接中…";
+    case "Stopped":
+      return "已停止";
+    case "NeedsLogin":
+      return "需要登录";
+    case "NeedsMachineAuth":
+      return "需要设备授权";
+    case "InUseOtherUser":
+      return "其他用户正在使用";
     default:
       return t.state;
   }
@@ -81,7 +97,7 @@ export function stateWord(t: TailnetStatus): string {
 
 export function timeLabel(secondsAgo: number): string {
   const s = -secondsAgo;
-  if (s === 0) return "now";
-  if (s % 60 === 0) return `${s / 60}m`;
-  return `${s}s`;
+  if (s === 0) return "现在";
+  if (s % 60 === 0) return `${s / 60} 分钟前`;
+  return `${s} 秒前`;
 }

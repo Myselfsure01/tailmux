@@ -19,7 +19,7 @@
       <span class="text secondary">{manager.message}</span>
     {/if}
     {#if !manager.busy}
-      <button class="btn plain" aria-label="Dismiss" onclick={() => { manager.error = null; manager.message = null; }}><Icon name="close" /></button>
+      <button class="btn plain" aria-label="关闭" onclick={() => { manager.error = null; manager.message = null; }}><Icon name="close" /></button>
     {/if}
   </div>
 {/if}

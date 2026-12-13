@@ -5,20 +5,20 @@
   let { message, install = true, dashboard = false }: { message: string; install?: boolean; dashboard?: boolean } = $props();
   let hint = $derived(
     store.info?.os === "windows"
-      ? "Start it with tailmux up, or install the service so it runs in the background and TUN mode works."
-      : "Start it with tailmux up, or install the service (runs as root) for TUN mode.",
+      ? "使用 tailmux up 启动，或安装服务以便其在后台运行并启用 TUN 模式。"
+      : "使用 tailmux up 启动，或安装服务（以 root 身份运行）以启用 TUN 模式。",
   );
 </script>
 
 <div class="offline card" class:dashboard>
-  <div class="title">The tailmux daemon isn't reachable.</div>
+  <div class="title">无法连接 tailmux 守护进程。</div>
   <div class="hint secondary">{hint}</div>
   <div class="msg tertiary">{message}</div>
   {#if install}
     <div class="actions">
-      <button class="btn" onclick={() => manager.installService()} disabled={manager.busy}>Install service…</button>
+      <button class="btn" onclick={() => manager.installService()} disabled={manager.busy}>安装服务…</button>
       {#if dashboard}
-        <button class="btn" onclick={() => store.refresh()}>Retry</button>
+        <button class="btn" onclick={() => store.refresh()}>重试</button>
       {:else if manager.message && !manager.error}<span class="secondary small">{manager.message}</span>{/if}
       {#if !dashboard && manager.error}<span class="err small">{manager.error}</span>{/if}
     </div>

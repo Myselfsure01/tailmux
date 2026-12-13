@@ -18,14 +18,14 @@ func (m *Mux) serveLocalAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	t := m.Tailnet(r.PathValue("name"))
 	if t == nil {
-		http.Error(w, "no tailnet "+r.PathValue("name"), http.StatusNotFound)
+		http.Error(w, "没有 tailnet "+r.PathValue("name"), http.StatusNotFound)
 		return
 	}
 	t.startMu.Lock()
 	lc := t.lc
 	t.startMu.Unlock()
 	if lc == nil {
-		http.Error(w, t.cfg.Name+" hasn't started", http.StatusServiceUnavailable)
+		http.Error(w, t.cfg.Name+" 尚未启动", http.StatusServiceUnavailable)
 		return
 	}
 	rp := &httputil.ReverseProxy{

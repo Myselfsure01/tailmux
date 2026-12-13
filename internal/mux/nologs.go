@@ -44,11 +44,11 @@ func explainErrMessage(msg string) string {
 		return msg
 	}
 	if noLogsFromControl() {
-		return "This tailnet requires logging, but another tailnet's control server turned off log uploads for all of tailmux. " +
-			"Headscale does this when logtail.enabled is false: set it to true, restart Headscale, then restart tailmux."
+		return "此 tailnet 要求开启日志，但另一个 tailnet 的控制服务器已为整个 tailmux 关闭日志上传。" +
+			"Headscale 在 logtail.enabled 为 false 时会这样做：将其设为 true，重启 Headscale，然后重启 tailmux。"
 	}
 	if envknob.NoLogsNoSupport() {
-		return "This tailnet requires logging, but TS_NO_LOGS_NO_SUPPORT is set for tailmux. Unset it and restart tailmux."
+		return "此 tailnet 要求开启日志，但 tailmux 已设置 TS_NO_LOGS_NO_SUPPORT。请取消该设置并重启 tailmux。"
 	}
 	return msg
 }

@@ -18,14 +18,14 @@ func privileged() bool { return os.Geteuid() == 0 }
 
 // On macOS, Homebrew runs the service.
 func serviceInstall() error {
-	return fmt.Errorf("on macOS use Homebrew: sudo brew services start tailmux")
+	return fmt.Errorf("在 macOS 上请使用 Homebrew：sudo brew services start tailmux")
 }
 
 func serviceUninstall() error {
-	return fmt.Errorf("on macOS use Homebrew: sudo brew services stop tailmux")
+	return fmt.Errorf("在 macOS 上请使用 Homebrew：sudo brew services stop tailmux")
 }
 
 func serviceStatus() error {
-	fmt.Println("on macOS the service is managed by Homebrew: brew services list")
+	fmt.Println("在 macOS 上服务由 Homebrew 管理：brew services list")
 	return nil
 }

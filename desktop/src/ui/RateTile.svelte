@@ -19,7 +19,7 @@
 </script>
 
 <div class="card" style:color={down ? "var(--accent)" : "var(--green)"}>
-  <div class="label secondary"><Icon name={down ? "arrow-down" : "arrow-up"} size={13} />{down ? "Download" : "Upload"}</div>
+  <div class="label secondary"><Icon name={down ? "arrow-down" : "arrow-up"} size={13} />{down ? "下载" : "上传"}</div>
   <strong class="num">{formatRate(store.totalRate[direction])}</strong>
   <svg viewBox="0 0 156 32" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id={id} x2="0" y2="1">

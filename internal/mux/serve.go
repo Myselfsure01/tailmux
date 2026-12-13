@@ -72,12 +72,12 @@ func (e *ServeEntry) kind() (serveKind, error) {
 			continue
 		}
 		if found != serveNone {
-			return serveNone, fmt.Errorf("serve port %d: set only one of tcp, tls_tcp, http, https", e.Port)
+			return serveNone, fmt.Errorf("serve 端口 %d：tcp、tls_tcp、http、https 只能设置其中一个", e.Port)
 		}
 		found = k
 	}
 	if found == serveNone {
-		return serveNone, fmt.Errorf("serve port %d: set one of tcp, tls_tcp, http, https", e.Port)
+		return serveNone, fmt.Errorf("serve 端口 %d：须设置 tcp、tls_tcp、http、https 其中一个", e.Port)
 	}
 	return found, nil
 }
@@ -96,24 +96,24 @@ func normalizeServes(entries []ServeEntry) error {
 	for i := range entries {
 		e := &entries[i]
 		if e.Port == 0 {
-			return fmt.Errorf("serve entry %d: no port", i)
+			return fmt.Errorf("serve 条目 %d：未指定端口", i)
 		}
 		k, err := e.kind()
 		if err != nil {
 			return err
 		}
 		if prev, ok := kinds[e.Port]; ok && (prev != k || !k.web()) {
-			return fmt.Errorf("serve port %d is listed more than once", e.Port)
+			return fmt.Errorf("serve 端口 %d 重复出现", e.Port)
 		}
 		kinds[e.Port] = k
 		t := e.target(k)
 		if !k.web() {
 			if e.Path != "" {
-				return fmt.Errorf("serve port %d: path only applies to http and https", e.Port)
+				return fmt.Errorf("serve 端口 %d：path 仅适用于 http 和 https", e.Port)
 			}
 			fwd, err := ipn.ExpandProxyTargetValue(*t, tcpSchemes, tcpScheme)
 			if err != nil {
-				return fmt.Errorf("serve port %d: %w", e.Port, err)
+				return fmt.Errorf("serve 端口 %d：%w", e.Port, err)
 			}
 			*t = strings.TrimPrefix(fwd, tcpScheme+"://")
 			continue
@@ -122,15 +122,15 @@ func normalizeServes(entries []ServeEntry) error {
 			e.Path = defaultServePath
 		}
 		if !strings.HasPrefix(e.Path, "/") {
-			return fmt.Errorf("serve port %d: path %q must start with /", e.Port, e.Path)
+			return fmt.Errorf("serve 端口 %d：path %q 必须以 / 开头", e.Port, e.Path)
 		}
 		if paths[servePath{e.Port, e.Path}] {
-			return fmt.Errorf("serve port %d: path %q is listed more than once", e.Port, e.Path)
+			return fmt.Errorf("serve 端口 %d：path %q 重复出现", e.Port, e.Path)
 		}
 		paths[servePath{e.Port, e.Path}] = true
 		proxy, err := ipn.ExpandProxyTargetValue(*t, webSchemes, httpScheme)
 		if err != nil {
-			return fmt.Errorf("serve port %d: %w", e.Port, err)
+			return fmt.Errorf("serve 端口 %d：%w", e.Port, err)
 		}
 		*t = proxy
 	}
@@ -259,7 +259,7 @@ func (t *Tailnet) syncServe(ctx context.Context, host string) {
 		t.serveHost, t.serveErr = host, ""
 		return
 	}
-	msg := "serve: " + err.Error()
+	msg := "serve：" + err.Error()
 	if msg != t.serveErr {
 		t.logf("%s", msg)
 	}

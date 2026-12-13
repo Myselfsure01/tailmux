@@ -17,7 +17,7 @@
   class:small
   role="switch"
   aria-checked={on}
-  aria-label={label ?? (on ? "on" : "off")}
+  aria-label={label ?? (on ? "开" : "关")}
   {disabled}
   style:--tint={tint}
   onclick={(e) => { e.stopPropagation(); onchange(!on); }}

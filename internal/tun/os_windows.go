@@ -40,7 +40,7 @@ func luidOf(ifname string) (winipcfg.LUID, error) {
 		lastErr = err
 		time.Sleep(100 * time.Millisecond)
 	}
-	return 0, fmt.Errorf("adapter %s: %w", ifname, lastErr)
+	return 0, fmt.Errorf("适配器 %s：%w", ifname, lastErr)
 }
 
 func (windowsOS) up(ifname string, gw netip.Addr, fake netip.Prefix, mtu int) error {
@@ -51,7 +51,7 @@ func (windowsOS) up(ifname string, gw netip.Addr, fake netip.Prefix, mtu int) er
 	// The address carries the whole fake range, so it is on-link: no
 	// separate route needed for it.
 	if err := luid.SetIPAddressesForFamily(windows.AF_INET, []netip.Prefix{netip.PrefixFrom(gw, fake.Bits())}); err != nil {
-		return fmt.Errorf("set address: %w", err)
+		return fmt.Errorf("设置地址失败：%w", err)
 	}
 	row, err := luid.IPInterface(windows.AF_INET)
 	if err != nil {

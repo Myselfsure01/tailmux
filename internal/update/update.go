@@ -71,14 +71,14 @@ func Latest(ctx context.Context) (*Release, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("releases: %s", resp.Status)
+		return nil, fmt.Errorf("获取发布列表失败：%s", resp.Status)
 	}
 	var r Release
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
 		return nil, err
 	}
 	if !semver.IsValid(r.Tag) {
-		return nil, fmt.Errorf("releases: bad tag %q", r.Tag)
+		return nil, fmt.Errorf("发布标签 %q 无效", r.Tag)
 	}
 	return &r, nil
 }
@@ -130,7 +130,7 @@ func Install(ctx context.Context, rel *Release, exe string, logf func(string, ..
 	case MethodBinary:
 		return installBinary(ctx, rel, exe, logf)
 	default:
-		return errors.New("this copy can't update itself (a dev build, or installed by a package manager: update it there)")
+		return errors.New("此副本无法自行更新（开发构建，或由包管理器安装：请通过包管理器更新）")
 	}
 }
 
@@ -237,7 +237,7 @@ func brewUser(brew string) (*user.User, error) {
 			}
 		}
 	}
-	return nil, fmt.Errorf("%s is owned by root and nobody is logged in: run `brew upgrade %s` as the user who installed Homebrew", prefix, Formula)
+	return nil, fmt.Errorf("%s 归 root 所有且当前无人登录：请以安装 Homebrew 的用户身份运行 `brew upgrade %s`", prefix, Formula)
 }
 
 func lastLines(s string, n int) string {
@@ -266,7 +266,7 @@ func installBinary(ctx context.Context, rel *Release, exe string, logf func(stri
 		}
 	}
 	if archiveURL == "" || sumsURL == "" {
-		return fmt.Errorf("release %s has no %s or checksums.txt", rel.Tag, name)
+		return fmt.Errorf("发布 %s 缺少 %s 或 checksums.txt", rel.Tag, name)
 	}
 	sums, err := fetch(ctx, sumsURL)
 	if err != nil {
@@ -280,7 +280,7 @@ func installBinary(ctx context.Context, rel *Release, exe string, logf func(stri
 		}
 	}
 	if want == "" {
-		return fmt.Errorf("checksums.txt has no entry for %s", name)
+		return fmt.Errorf("checksums.txt 中没有 %s 的条目", name)
 	}
 	logf("downloading %s", name)
 	archive, err := fetch(ctx, archiveURL)
@@ -288,7 +288,7 @@ func installBinary(ctx context.Context, rel *Release, exe string, logf func(stri
 		return err
 	}
 	if got := sha256.Sum256(archive); hex.EncodeToString(got[:]) != want {
-		return fmt.Errorf("%s: checksum mismatch", name)
+		return fmt.Errorf("%s：校验和不匹配", name)
 	}
 	bin, err := extract(archive, binName)
 	if err != nil {
@@ -296,7 +296,7 @@ func installBinary(ctx context.Context, rel *Release, exe string, logf func(stri
 	}
 	tmp := exe + ".new"
 	if err := os.WriteFile(tmp, bin, 0o755); err != nil {
-		return fmt.Errorf("write %s (need sudo?): %w", tmp, err)
+		return fmt.Errorf("写入 %s 失败（是否需要 sudo？）：%w", tmp, err)
 	}
 	if runtime.GOOS == "windows" {
 		// A running .exe can't be overwritten, only renamed aside.
@@ -339,7 +339,7 @@ func extract(archive []byte, want string) ([]byte, error) {
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {
-			return nil, fmt.Errorf("archive has no %s", want)
+			return nil, fmt.Errorf("压缩包中缺少 %s", want)
 		}
 		if err != nil {
 			return nil, err
@@ -366,5 +366,5 @@ func extractZip(archive []byte, want string) ([]byte, error) {
 		defer rc.Close()
 		return io.ReadAll(io.LimitReader(rc, 256<<20))
 	}
-	return nil, fmt.Errorf("archive has no %s", want)
+	return nil, fmt.Errorf("压缩包中缺少 %s", want)
 }

@@ -207,7 +207,7 @@ func (m *Mux) Resolve(ctx context.Context, host string) (Target, error) {
 		if len(tgt.IPs) == 0 && d.Query != "" {
 			tn := m.get(d.Tailnet)
 			if tn == nil {
-				return tgt, fmt.Errorf("tailnet %s was removed", d.Tailnet)
+				return tgt, fmt.Errorf("tailnet %s 已被移除", d.Tailnet)
 			}
 			ips, err := m.resolveIn(ctx, tn, d.Query)
 			if err != nil {
@@ -324,7 +324,7 @@ func IsLocalName(host string) bool { return localName(host) }
 
 // ErrNoLocalDNS means the local network's nameservers are unknown while
 // the OS would send local names back here.
-var ErrNoLocalDNS = errors.New("no local nameservers")
+var ErrNoLocalDNS = errors.New("没有本地 DNS 服务器")
 
 func (m *Mux) lookupSystem(ctx context.Context, host string) ([]netip.Addr, error) {
 	key := "|" + host
@@ -414,7 +414,7 @@ func sortV4First(ips []netip.Addr) {
 	})
 }
 
-var ErrDirectDisabled = errors.New("destination is not in any tailnet and direct dialing is disabled")
+var ErrDirectDisabled = errors.New("目标不在任何 tailnet 中，且直连已禁用")
 
 // Dial connects to addr ("host:port") through whichever tailnet owns it,
 // or directly if none does and the config allows it.
@@ -422,7 +422,7 @@ func (m *Mux) Dial(ctx context.Context, network, addr string) (net.Conn, Target,
 	return m.dial(ctx, network, addr, *m.cfg.Direct)
 }
 
-var ErrNotInTailnet = errors.New("destination is not in any tailnet")
+var ErrNotInTailnet = errors.New("目标不在任何 tailnet 中")
 
 // DialTailnet is Dial without the direct fallback (the exit node still
 // applies). The TUN device uses it: its traffic was routed here by the
@@ -437,7 +437,7 @@ func (m *Mux) dial(ctx context.Context, network, addr string, allowDirect bool) 
 		return nil, Target{}, err
 	}
 	if _, err := strconv.ParseUint(port, 10, 16); err != nil {
-		return nil, Target{}, fmt.Errorf("bad port %q", port)
+		return nil, Target{}, fmt.Errorf("端口 %q 无效", port)
 	}
 	tgt, err := m.Resolve(ctx, host)
 	if err != nil {
@@ -449,7 +449,7 @@ func (m *Mux) dial(ctx context.Context, network, addr string, allowDirect bool) 
 	if tgt.Tailnet != "" {
 		tn := m.get(tgt.Tailnet)
 		if tn == nil {
-			return nil, tgt, fmt.Errorf("tailnet %s was removed", tgt.Tailnet)
+			return nil, tgt, fmt.Errorf("tailnet %s 已被移除", tgt.Tailnet)
 		}
 		dial = tn.Dial
 	} else if e := m.ExitNode(); e != nil && len(remote) > 0 {
@@ -479,7 +479,7 @@ func (m *Mux) dial(ctx context.Context, network, addr string, allowDirect bool) 
 		lastErr = err
 	}
 	if lastErr == nil {
-		lastErr = fmt.Errorf("%s: no addresses", host)
+		lastErr = fmt.Errorf("%s：没有可用地址", host)
 	}
 	return nil, tgt, lastErr
 }
@@ -492,7 +492,7 @@ func (m *Mux) Ping(ctx context.Context, host string) error {
 		return err
 	}
 	if len(tgt.IPs) == 0 {
-		return fmt.Errorf("%s: no addresses", host)
+		return fmt.Errorf("%s：没有可用地址", host)
 	}
 	ip := tgt.IPs[0]
 	var t *Tailnet

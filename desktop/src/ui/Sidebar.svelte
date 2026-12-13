@@ -4,8 +4,8 @@
   import Icon from "./Icon.svelte";
 
   const groups = [
-    { name: "Network", pages: pages.slice(0, 4) },
-    { name: "System", pages: pages.slice(4) },
+    { name: "网络", pages: pages.slice(0, 4) },
+    { name: "系统", pages: pages.slice(4) },
   ];
   function count(p: Page) {
     if (!store.status) return "";
@@ -15,7 +15,7 @@
   }
 </script>
 
-<nav class="card" aria-label="Main navigation">
+<nav class="card" aria-label="主导航">
   {#each groups as group}
     <section>
       <h2>{group.name}</h2>
@@ -34,7 +34,7 @@
   <div class="device">
     <Icon name="computer" size={17} />
     <div class="truncate">
-      <div class="truncate">{manager.config?.config.hostname || store.info?.hostname || "This device"}</div>
+      <div class="truncate">{manager.config?.config.hostname || store.info?.hostname || "本设备"}</div>
       <div class="version secondary">tailmux {store.status?.version ?? ""}</div>
     </div>
   </div>

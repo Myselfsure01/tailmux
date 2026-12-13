@@ -13,13 +13,13 @@
   let updateLine = $derived.by(() => {
     const u = store.status?.update;
     if (!u) return `tailmux ${store.status?.version ?? ""}`;
-    if (u.available) return `tailmux ${u.latest ?? ""} is available (you have ${u.current})`;
-    return `tailmux ${u.current} is up to date`;
+    if (u.available) return `tailmux ${u.latest ?? ""} 已发布（当前版本 ${u.current}）`;
+    return `tailmux ${u.current} 已是最新版本`;
   });
   let tunHelp = $derived(
     os === "windows"
-      ? "Needs the tailmux service (it runs as a Windows service). Off leaves only the SOCKS5 and HTTP proxies."
-      : "The service must run as root. Turn TUN off to use only the SOCKS5 and HTTP proxies.",
+      ? "需要 tailmux 服务（以 Windows 服务形式运行）。关闭后仅保留 SOCKS5 和 HTTP 代理。"
+      : "服务必须以 root 身份运行。关闭 TUN 后仅使用 SOCKS5 和 HTTP 代理。",
   );
   // Offer the installer when TUN is being turned on; it needs the
   // service. Offline is handled by the OfflineView instead.
@@ -27,77 +27,77 @@
   let showService = $derived(manager.tun && !configTun);
 </script>
 
-<PageHeader title="Settings" subtitle="Changes to the service apply after a restart.">
-  <button class="btn prominent" onclick={() => manager.saveSettings()} disabled={manager.busy}>Save</button>
+<PageHeader title="设置" subtitle="服务相关更改将在重启后生效。">
+  <button class="btn prominent" onclick={() => manager.saveSettings()} disabled={manager.busy}>保存</button>
 </PageHeader>
 <div class="scroll">
   <div class="form">
     {#if manager.restartPending}
       <div class="restart">
         <span class="ric"><Icon name="refresh" size={15} /></span>
-        <span>Saved. Restart the service to apply your changes.</span>
+        <span>已保存。重启服务以应用更改。</span>
         <span class="spacer"></span>
-        <button class="btn" onclick={() => manager.restartService()}>Restart now</button>
+        <button class="btn" onclick={() => manager.restartService()}>立即重启</button>
       </div>
     {/if}
 
     <section>
-      <h3>This device</h3>
+      <h3>本设备</h3>
       <div class="group">
-        <label class="line"><span>Device name</span><input class="field" bind:value={manager.hostname} placeholder="tailmux-{store.info?.hostname ?? device}" autocomplete="off" /></label>
-        <div class="help secondary">How this {device} shows up in every tailnet.</div>
+        <label class="line"><span>设备名</span><input class="field" bind:value={manager.hostname} placeholder="tailmux-{store.info?.hostname ?? device}" autocomplete="off" /></label>
+        <div class="help secondary">本设备在每个 tailnet 中显示的名称。</div>
       </div>
     </section>
 
     <section>
-      <h3>Network</h3>
+      <h3>网络</h3>
       <div class="group">
-        <div class="line"><span>TUN mode: reach tailnets from every app</span><span class="spacer"></span><PillSwitch label="TUN mode" on={manager.tun} onchange={(on) => (manager.tun = on)} /></div>
+        <div class="line"><span>TUN 模式：所有应用均可访问 tailnet</span><span class="spacer"></span><PillSwitch label="TUN 模式" on={manager.tun} onchange={(on) => (manager.tun = on)} /></div>
         <div class="help secondary">{tunHelp}</div>
-        <div class="line"><button class="btn" onclick={() => manager.repair()} disabled={manager.busy}>Repair network</button><span class="help secondary">Re-applies routes and DNS and flushes the DNS cache.</span></div>
+        <div class="line"><button class="btn" onclick={() => manager.repair()} disabled={manager.busy}>修复网络</button><span class="help secondary">重新应用路由和 DNS，并刷新 DNS 缓存。</span></div>
       </div>
     </section>
 
     {#if showService}
       <section>
-        <h3>Service</h3>
+        <h3>服务</h3>
         <div class="group">
           <div class="line">
-            <button class="btn" onclick={() => manager.installService()} disabled={manager.busy}>Install service…</button>
-            <span class="help secondary">Installs tailmux as a system service{os === "windows" ? " (asks for administrator rights)" : " (asks for your password)"}.</span>
+            <button class="btn" onclick={() => manager.installService()} disabled={manager.busy}>安装服务…</button>
+            <span class="help secondary">将 tailmux 安装为系统服务{os === "windows" ? "（需要管理员权限）" : "（需要输入密码）"}。</span>
           </div>
         </div>
       </section>
     {/if}
 
     <section>
-      <h3>Updates</h3>
+      <h3>更新</h3>
       <div class="group">
-        <div class="line"><span>Install updates automatically</span><span class="spacer"></span><PillSwitch label="Install updates automatically" on={manager.autoUpdate} onchange={(on) => (manager.autoUpdate = on)} /></div>
-        <div class="line"><span class="secondary">{updateLine}</span><span class="spacer"></span><button class="btn" onclick={() => manager.checkForUpdates()} disabled={manager.busy}>Check now</button></div>
+        <div class="line"><span>自动安装更新</span><span class="spacer"></span><PillSwitch label="自动安装更新" on={manager.autoUpdate} onchange={(on) => (manager.autoUpdate = on)} /></div>
+        <div class="line"><span class="secondary">{updateLine}</span><span class="spacer"></span><button class="btn" onclick={() => manager.checkForUpdates()} disabled={manager.busy}>立即检查</button></div>
       </div>
     </section>
 
     <section>
-      <h3>App</h3>
+      <h3>应用</h3>
       <div class="group">
-        <div class="line"><span>Start at login</span><span class="spacer"></span><PillSwitch label="Start at login" on={manager.loginItem} onchange={(on) => manager.setLoginItem(on)} /></div>
+        <div class="line"><span>登录时启动</span><span class="spacer"></span><PillSwitch label="登录时启动" on={manager.loginItem} onchange={(on) => manager.setLoginItem(on)} /></div>
         <div class="line">
-          <button class="btn" onclick={() => manager.restartService()} disabled={manager.busy}>Restart service</button>
-          <button class="btn" onclick={() => invoke("quit")}>Quit tailmux</button>
+          <button class="btn" onclick={() => manager.restartService()} disabled={manager.busy}>重启服务</button>
+          <button class="btn" onclick={() => invoke("quit")}>退出 tailmux</button>
         </div>
       </div>
     </section>
 
     {#if manager.config}
       <section>
-        <h3>Files</h3>
+        <h3>文件</h3>
         <div class="group">
-          {#each [["Config", manager.config.path], ["State", manager.config.state_dir]] as [label, path]}
+          {#each [["配置", manager.config.path], ["状态", manager.config.state_dir]] as [label, path]}
             <div class="line">
               <span class="flabel">{label}</span>
               <span class="path mono selectable" title={path}>{middle(path, 64)}</span>
-              <button class="btn plain" title="Copy path" onclick={() => manager.copy(path)}><Icon name="copy" size={13} /></button>
+              <button class="btn plain" title="复制路径" onclick={() => manager.copy(path)}><Icon name="copy" size={13} /></button>
             </div>
           {/each}
         </div>

@@ -49,21 +49,21 @@ func (r *resolvConf) set(server netip.Addr) error {
 		// there yet) stays: without its nameservers, every other name
 		// would fail.
 		if readErr != nil {
-			return fmt.Errorf("read %s: %w", r.path, readErr)
+			return fmt.Errorf("读取 %s 失败：%w", r.path, readErr)
 		}
 		err := os.Rename(r.path, r.backup)
 		if errors.Is(err, syscall.EBUSY) {
 			err = writeFileAtomic(r.backup, cur) // a bind mount (containers)
 		}
 		if err != nil {
-			return fmt.Errorf("back up %s: %w", r.path, err)
+			return fmt.Errorf("备份 %s 失败：%w", r.path, err)
 		}
 	}
 	var orig []byte
 	if _, err := os.Lstat(r.backup); err == nil {
 		// Read each time: through a symlink, it stays current.
 		if orig, err = os.ReadFile(r.backup); err != nil {
-			return errors.Join(fmt.Errorf("read %s: %w", r.backup, err), r.putBackLocked())
+			return errors.Join(fmt.Errorf("读取 %s 失败：%w", r.backup, err), r.putBackLocked())
 		}
 	}
 	upstreams, keep := parseResolvConf(orig, server)
@@ -73,8 +73,8 @@ func (r *resolvConf) set(server netip.Addr) error {
 		upstreams = r.upstreams
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s; the original is %s and comes back when tailmux stops.\n", resolvConfMarker, r.backup)
-	fmt.Fprintf(&b, "# Tailnet names are answered by tailmux, the rest by the nameservers listed there.\n")
+	fmt.Fprintf(&b, "%s；原文件保存在 %s，tailmux 停止时会恢复。\n", resolvConfMarker, r.backup)
+	fmt.Fprintf(&b, "# tailnet 名称由 tailmux 解析，其余由原文件列出的 DNS 服务器解析。\n")
 	fmt.Fprintf(&b, "nameserver %s\n", server)
 	for _, l := range keep {
 		b.WriteString(l + "\n")
@@ -116,7 +116,7 @@ func (r *resolvConf) restoreLocked() error {
 	cur, readErr := os.ReadFile(r.path)
 	_, curErr := os.Lstat(r.path)
 	if curErr == nil && readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
-		return fmt.Errorf("read %s: %w", r.path, readErr) // can't tell whose it is
+		return fmt.Errorf("读取 %s 失败：%w", r.path, readErr) // can't tell whose it is
 	}
 	_, bakErr := os.Lstat(r.backup)
 	switch {

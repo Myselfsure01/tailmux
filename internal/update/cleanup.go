@@ -48,7 +48,7 @@ func CleanupOldKegs(exe string, logf func(string, ...any)) error {
 		logf("removed old version %s", e.Name())
 	}
 	if len(errs) > 0 {
-		return fmt.Errorf("cleanup: %s", strings.Join(errs, "; "))
+		return fmt.Errorf("清理旧版本失败：%s", strings.Join(errs, "; "))
 	}
 	return nil
 }

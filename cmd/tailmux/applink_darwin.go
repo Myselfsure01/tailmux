@@ -72,7 +72,7 @@ func syncApplicationsApp(create bool) (string, bool, error) {
 			break
 		}
 		if err != syscall.EWOULDBLOCK || time.Now().After(deadline) {
-			return "", false, fmt.Errorf("lock %s: %w", applicationsDir, err)
+			return "", false, fmt.Errorf("锁定 %s：%w", applicationsDir, err)
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
@@ -113,7 +113,7 @@ func syncApplicationsApp(create bool) (string, bool, error) {
 	defer os.RemoveAll(stage)
 	tmp := filepath.Join(stage, appName)
 	if out, err := exec.Command("/usr/bin/ditto", src, tmp).CombinedOutput(); err != nil {
-		return "", false, fmt.Errorf("copy %s: %v: %s", appName, err, strings.TrimSpace(string(out)))
+		return "", false, fmt.Errorf("复制 %s：%v：%s", appName, err, strings.TrimSpace(string(out)))
 	}
 	// The daemon runs as root under `sudo brew services`; the copy should
 	// belong to whoever owns the Homebrew install, like the app it copies.

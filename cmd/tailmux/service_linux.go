@@ -36,10 +36,10 @@ func invokingUserConfig() string {
 
 func serviceInstall() error {
 	if !privileged() {
-		return fmt.Errorf("run as root: sudo tailmux service install")
+		return fmt.Errorf("请以 root 运行：sudo tailmux service install")
 	}
 	if _, err := exec.LookPath("systemctl"); err != nil {
-		return fmt.Errorf("systemd not found; run `sudo tailmux up -tun` from your init system instead")
+		return fmt.Errorf("未找到 systemd；请改为从你的 init 系统运行 `sudo tailmux up -tun`")
 	}
 	// Package-managed copies stay where the package put them.
 	bin, err := os.Executable()
@@ -53,7 +53,7 @@ func serviceInstall() error {
 	}
 	os.MkdirAll(linuxState, 0o700)
 	unit := fmt.Sprintf(`[Unit]
-Description=tailmux: all your tailnets at once
+Description=tailmux：同时加入你的所有 tailnet
 Wants=network-online.target
 After=network-online.target
 
@@ -73,28 +73,28 @@ WantedBy=multi-user.target
 			return fmt.Errorf("systemctl %s: %v: %s", strings.Join(args, " "), err, out)
 		}
 	}
-	fmt.Printf("tailmux is running as a service (config %s)\n", linuxConfig)
+	fmt.Printf("tailmux 正在作为服务运行（配置 %s）\n", linuxConfig)
 	return nil
 }
 
 func serviceUninstall() error {
 	if !privileged() {
-		return fmt.Errorf("run as root: sudo tailmux service uninstall")
+		return fmt.Errorf("请以 root 运行：sudo tailmux service uninstall")
 	}
 	exec.Command("systemctl", "disable", "--now", "tailmux").Run()
 	os.Remove(linuxUnit)
 	exec.Command("systemctl", "daemon-reload").Run()
-	fmt.Printf("service removed; %s and %s are kept\n", linuxConfig, linuxState)
+	fmt.Printf("服务已移除；%s 和 %s 已保留\n", linuxConfig, linuxState)
 	return nil
 }
 
 func serviceStatus() error {
 	if _, err := os.Stat(linuxUnit); err != nil {
-		fmt.Println("not installed")
+		fmt.Println("未安装")
 		return nil
 	}
 	out, _ := exec.Command("systemctl", "is-active", "tailmux").Output()
-	fmt.Printf("installed, %s\n", strings.TrimSpace(string(out)))
+	fmt.Printf("已安装，%s\n", strings.TrimSpace(string(out)))
 	return nil
 }
 

@@ -17,13 +17,13 @@
   let help = $derived.by(() => {
     const lines = [tailnet.name + (tailnet.suffix ? ` (${tailnet.suffix})` : "")];
     if (needsSignature(tailnet) && tailnet.lock?.sign_command) {
-      lines.push("This tailnet uses Tailnet Lock. Its devices ignore this one until a signing device runs:", tailnet.lock.sign_command);
+      lines.push("此 tailnet 启用了 Tailnet Lock。在有签名权限的设备运行以下命令之前，其他设备会忽略本设备：", tailnet.lock.sign_command);
     }
     if (tailnet.error) lines.push(tailnet.error);
-    if (tailnet.self_ips?.length) lines.push("this device: " + tailnet.self_ips.join(", "));
+    if (tailnet.self_ips?.length) lines.push("本设备：" + tailnet.self_ips.join(", "));
     lines.push(...(tailnet.routes ?? []));
     const s = store.stats[tailnet.name];
-    if (s) lines.push(`${formatBytes(s.rx_total)} in, ${formatBytes(s.tx_total)} out, ${s.conns} open`);
+    if (s) lines.push(`${formatBytes(s.rx_total)} 入站，${formatBytes(s.tx_total)} 出站，${s.conns} 个连接`);
     return lines.join("\n");
   });
 

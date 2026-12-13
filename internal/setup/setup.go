@@ -72,7 +72,7 @@ func newModel(path string, cfg *mux.Config) *model {
 	cfg.PinStates()
 	m := &model{path: path, cfg: cfg, width: 80}
 	if len(cfg.Tailnets) == 0 {
-		m.note = "No tailnets yet. Press a to add one."
+		m.note = "尚无 tailnet。按 a 添加一个。"
 	}
 	return m
 }
@@ -184,14 +184,14 @@ func (m *model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			t := m.cfg.Tailnets
 			t[m.cursor], t[m.cursor-1] = t[m.cursor-1], t[m.cursor]
 			m.cursor--
-			m.changed("Moved up. Earlier tailnets win ties.")
+			m.changed("已上移。靠前的 tailnet 在冲突时优先。")
 		}
 	case "J", "shift+down":
 		if m.cursor < n-1 {
 			t := m.cfg.Tailnets
 			t[m.cursor], t[m.cursor+1] = t[m.cursor+1], t[m.cursor]
 			m.cursor++
-			m.changed("Moved down.")
+			m.changed("已下移。")
 		}
 	case "a":
 		return m, m.tailnetForm(-1)
@@ -212,14 +212,14 @@ func (m *model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				m.cfg.ExitNode = nil
 			}
 			m.cursor = max(0, min(m.cursor, len(m.cfg.Tailnets)-1))
-			m.changed("Removed " + name + ".")
+			m.changed("已移除 " + name + "。")
 		}
 	case "t":
 		m.cfg.TUN.Enabled = !m.cfg.TUN.Enabled
 		if m.cfg.TUN.Enabled {
-			m.changed("TUN mode on: every app reaches tailnets. Needs root (sudo).")
+			m.changed("TUN 模式已开启：所有应用都可到达 tailnet。需要 root（sudo）。")
 		} else {
-			m.changed("TUN mode off: proxy mode only.")
+			m.changed("TUN 模式已关闭：仅代理模式。")
 		}
 	case "p":
 		return m, m.pinsForm()
@@ -229,7 +229,7 @@ func (m *model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.save()
 	case "l":
 		if n == 0 {
-			m.note = "Add a tailnet first."
+			m.note = "先添加一个 tailnet。"
 			return m, nil
 		}
 		if m.dirty {
@@ -239,7 +239,7 @@ func (m *model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "q", "esc", "ctrl+c":
 		if m.dirty && !m.quitOK && key != "ctrl+c" {
 			m.quitOK = true
-			m.note = "Unsaved changes. s to save, q again to discard."
+			m.note = "有未保存的更改。按 s 保存，再按 q 放弃。"
 			return m, nil
 		}
 		return m, tea.Quit
@@ -254,13 +254,13 @@ func (m *model) changed(note string) {
 
 func (m *model) save() {
 	if err := m.cfg.Save(m.path); err != nil {
-		m.note = "Save failed: " + err.Error()
+		m.note = "保存失败：" + err.Error()
 		return
 	}
 	m.dirty = false
-	m.note = "Saved " + m.path + ". Press l to log in."
+	m.note = "已保存到 " + m.path + "。按 l 登录。"
 	if m.daemon != nil {
-		m.note = "Saved. Restart the daemon to pick it up (brew services restart tailmux)."
+		m.note = "已保存。重启守护进程以使其生效（brew services restart tailmux）。"
 	}
 }
 
@@ -276,7 +276,7 @@ func (m *model) openForm(f *huh.Form, done func()) tea.Cmd {
 func (m *model) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if k, ok := msg.(tea.KeyPressMsg); ok && k.String() == "esc" {
 		m.screen = screenList
-		m.note = "Cancelled."
+		m.note = "已取消。"
 		return m, nil
 	}
 	f, cmd := m.form.Update(msg)
@@ -290,7 +290,7 @@ func (m *model) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case huh.StateAborted:
 		m.screen = screenList
-		m.note = "Cancelled."
+		m.note = "已取消。"
 		return m, nil
 	}
 	return m, cmd
@@ -303,38 +303,38 @@ func (m *model) tailnetForm(idx int) tea.Cmd {
 	}
 	name, control, key := tn.Name, tn.ControlURL, tn.AuthKey
 	orig := tn.Name
-	title := "Add a tailnet"
+	title := "添加 tailnet"
 	if idx >= 0 {
-		title = "Edit " + orig
+		title = "编辑 " + orig
 	}
 	f := huh.NewForm(huh.NewGroup(
-		huh.NewNote().Title(title).Description("One entry per tailnet. tailmux joins each as its own device."),
-		huh.NewInput().Title("Name").
-			Description("A short label. Also works as a DNS suffix: web.<name>").
+		huh.NewNote().Title(title).Description("每个 tailnet 一条。tailmux 将每个作为独立设备加入。"),
+		huh.NewInput().Title("名称").
+			Description("短标签。也可作 DNS 后缀：web.<name>").
 			Placeholder("work").Value(&name).
 			Validate(func(s string) error {
 				s = strings.ToLower(strings.TrimSpace(s))
 				if s == "" || strings.ContainsAny(s, ". /\t") {
-					return fmt.Errorf("one word, no dots or spaces")
+					return fmt.Errorf("一个词，不要点或空格")
 				}
 				for _, t := range m.cfg.Tailnets {
 					if t.Name == s && s != orig {
-						return fmt.Errorf("%q already exists", s)
+						return fmt.Errorf("%q 已存在", s)
 					}
 				}
 				return nil
 			}),
-		huh.NewInput().Title("Control server").
-			Description("Leave empty for Tailscale. Set a URL for Headscale.").
+		huh.NewInput().Title("控制服务器").
+			Description("留空使用 Tailscale。为 Headscale 设置 URL。").
 			Placeholder("https://controlplane.tailscale.com").Value(&control).
 			Validate(func(s string) error {
 				if s != "" && !strings.HasPrefix(s, "https://") && !strings.HasPrefix(s, "http://") {
-					return fmt.Errorf("must start with https://")
+					return fmt.Errorf("必须以 https:// 开头")
 				}
 				return nil
 			}),
-		huh.NewInput().Title("Auth key (optional)").
-			Description("Empty: log in through the browser. env:VAR reads it from the environment.").
+		huh.NewInput().Title("认证密钥（可选）").
+			Description("留空：通过浏览器登录。env:VAR 从环境变量读取。").
 			EchoMode(huh.EchoModePassword).Value(&key),
 	))
 	return m.openForm(f, func() {
@@ -344,13 +344,13 @@ func (m *model) tailnetForm(idx int) tea.Cmd {
 		if idx < 0 {
 			state, err := m.cfg.NewState(m.effective().StateDir, tn.Name)
 			if err != nil {
-				m.note = "Can't add " + tn.Name + ": " + err.Error()
+				m.note = "无法添加 " + tn.Name + "：" + err.Error()
 				return
 			}
 			tn.State = state
 			m.cfg.Tailnets = append(m.cfg.Tailnets, tn)
 			m.cursor = len(m.cfg.Tailnets) - 1
-			m.changed("Added " + tn.Name + ". Press s to save, l to log in.")
+			m.changed("已添加 " + tn.Name + "。按 s 保存，按 l 登录。")
 			return
 		}
 		m.cfg.Tailnets[idx] = tn
@@ -364,7 +364,7 @@ func (m *model) tailnetForm(idx int) tea.Cmd {
 				e.Tailnet = tn.Name
 			}
 		}
-		m.changed("Updated " + tn.Name + ".")
+		m.changed("已更新 " + tn.Name + "。")
 	})
 }
 
@@ -380,15 +380,15 @@ func (m *model) pinsForm() tea.Cmd {
 		names = append(names, t.Name)
 	}
 	f := huh.NewForm(huh.NewGroup(
-		huh.NewText().Title("Pins").
-			Description("Force a subnet or domain to one tailnet, one per line:\n  10.0.0.0/24 = home\n  corp.internal = work\nTailnets: " + strings.Join(names, ", ")).
+		huh.NewText().Title("固定项").
+			Description("将子网或域名强制指向一个 tailnet，每行一条：\n  10.0.0.0/24 = home\n  corp.internal = work\nTailnet：" + strings.Join(names, ", ")).
 			Value(&text).Lines(8).
 			Validate(func(s string) error { _, err := parsePins(s, names); return err }),
 	))
 	return m.openForm(f, func() {
 		pins, _ := parsePins(text, names)
 		m.cfg.Pins = pins
-		m.changed(fmt.Sprintf("%d pin(s).", len(pins)))
+		m.changed(fmt.Sprintf("%d 个固定项。", len(pins)))
 	})
 }
 
@@ -402,10 +402,10 @@ func parsePins(s string, names []string) (map[string]string, error) {
 		k, v, ok := strings.Cut(line, "=")
 		k, v = strings.TrimSpace(k), strings.ToLower(strings.TrimSpace(v))
 		if !ok || k == "" || v == "" {
-			return nil, fmt.Errorf("line %d: want <subnet or domain> = <tailnet>", i+1)
+			return nil, fmt.Errorf("第 %d 行：应为 <子网或域名> = <tailnet>", i+1)
 		}
 		if !slices.Contains(names, v) {
-			return nil, fmt.Errorf("line %d: no tailnet named %q", i+1, v)
+			return nil, fmt.Errorf("第 %d 行：没有名为 %q 的 tailnet", i+1, v)
 		}
 		out[k] = v
 	}
@@ -421,15 +421,15 @@ func (m *model) settingsForm() tea.Cmd {
 	cgnat := m.cfg.TUN.CGNAT
 	auto := m.cfg.Updates.AutoEnabled()
 	f := huh.NewForm(huh.NewGroup(
-		huh.NewInput().Title("Device name").Description("How this machine shows up in every tailnet.").
+		huh.NewInput().Title("设备名称").Description("本机在每个 tailnet 中的显示方式。").
 			Placeholder(eff.Hostname).Value(&host),
-		huh.NewInput().Title("SOCKS5 address").Placeholder(eff.SOCKS5).Value(&socks),
-		huh.NewInput().Title("HTTP proxy / API address").Description("The menu bar app and `tailmux status` use this.").
+		huh.NewInput().Title("SOCKS5 地址").Placeholder(eff.SOCKS5).Value(&socks),
+		huh.NewInput().Title("HTTP 代理 / API 地址").Description("菜单栏应用和 `tailmux status` 使用此地址。").
 			Placeholder(eff.HTTP).Value(&httpAddr),
-		huh.NewConfirm().Title("In TUN mode, also route 100.64.0.0/10?").
-			Description("Off leaves Tailscale's own range to the official app.").Value(&cgnat),
-		huh.NewConfirm().Title("Install updates automatically?").
-			Description("Checks every few hours, installs, restarts itself. Off: just notifies.").Value(&auto),
+		huh.NewConfirm().Title("在 TUN 模式下，也路由 100.64.0.0/10？").
+			Description("关闭则将 Tailscale 自己的网段留给官方应用。").Value(&cgnat),
+		huh.NewConfirm().Title("自动安装更新？").
+			Description("每隔几小时检查、安装并重启自身。关闭：仅通知。").Value(&auto),
 	))
 	return m.openForm(f, func() {
 		m.cfg.Hostname, m.cfg.SOCKS5, m.cfg.HTTP = strings.TrimSpace(host), strings.TrimSpace(socks), strings.TrimSpace(httpAddr)
@@ -439,7 +439,7 @@ func (m *model) settingsForm() tea.Cmd {
 		} else {
 			m.cfg.Updates.Auto = &auto
 		}
-		m.changed("Settings updated.")
+		m.changed("设置已更新。")
 	})
 }
 
@@ -476,7 +476,7 @@ func (m *model) View() tea.View {
 func (m *model) header() string {
 	d := ""
 	if m.dirty {
-		d = warn.Render(" • unsaved")
+		d = warn.Render(" • 未保存")
 	}
 	return title.Render("tailmux setup") + "  " + faint.Render(m.path) + d
 }
@@ -485,7 +485,7 @@ func (m *model) listView() string {
 	var b strings.Builder
 	b.WriteString(m.header() + "\n\n")
 	if len(m.cfg.Tailnets) == 0 {
-		b.WriteString(faint.Render("  (no tailnets)") + "\n")
+		b.WriteString(faint.Render("  （无 tailnet）") + "\n")
 	}
 	eff := m.effective()
 	for i, t := range m.cfg.Tailnets {
@@ -499,9 +499,9 @@ func (m *model) listView() string {
 		if t.ControlURL != "" {
 			control = strings.TrimPrefix(strings.TrimPrefix(t.ControlURL, "https://"), "http://")
 		}
-		auth := "browser"
+		auth := "浏览器"
 		if t.AuthKey != "" {
-			auth = "auth key"
+			auth = "认证密钥"
 		}
 		fmt.Fprintf(&b, "%s%d  %s %s %s %s\n", cur, i+1, name,
 			faint.Render(fmt.Sprintf("%-22s", trunc(control, 22))),
@@ -509,24 +509,24 @@ func (m *model) listView() string {
 			m.statusCell(t.Name, filepath.Join(eff.StateDir, t.State)))
 	}
 	b.WriteString("\n")
-	tun := faint.Render("off")
+	tun := faint.Render("关闭")
 	if m.cfg.TUN.Enabled {
-		tun = okStyle.Render("on") + faint.Render(" (runs as root)")
+		tun = okStyle.Render("开启") + faint.Render("（以 root 运行）")
 	}
-	fmt.Fprintf(&b, "  TUN mode  %s     proxies %s  %s\n", tun, faint.Render(eff.SOCKS5), faint.Render(eff.HTTP))
+	fmt.Fprintf(&b, "  TUN 模式  %s     代理 %s  %s\n", tun, faint.Render(eff.SOCKS5), faint.Render(eff.HTTP))
 	if len(m.cfg.Pins) > 0 {
-		fmt.Fprintf(&b, "  pins      %s\n", faint.Render(fmt.Sprintf("%d", len(m.cfg.Pins))))
+		fmt.Fprintf(&b, "  固定项    %s\n", faint.Render(fmt.Sprintf("%d", len(m.cfg.Pins))))
 	}
 	if m.daemon != nil {
-		b.WriteString("  daemon    " + okStyle.Render("running") + "\n")
+		b.WriteString("  守护进程  " + okStyle.Render("运行中") + "\n")
 	} else {
-		b.WriteString("  daemon    " + faint.Render("not running") + "\n")
+		b.WriteString("  守护进程  " + faint.Render("未运行") + "\n")
 	}
 	b.WriteString("\n")
 	if m.note != "" {
 		b.WriteString("  " + m.note + "\n\n")
 	}
-	b.WriteString(faint.Render("  a add · e edit · d delete · J/K reorder · t TUN · p pins · o options · l log in · s save · q quit"))
+	b.WriteString(faint.Render("  a 添加 · e 编辑 · d 删除 · J/K 排序 · t TUN · p 固定项 · o 选项 · l 登录 · s 保存 · q 退出"))
 	return b.String()
 }
 
@@ -535,21 +535,21 @@ func (m *model) statusCell(name, dir string) string {
 		return stateLabel(st)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "tailscaled.state")); err == nil {
-		return faint.Render("○ logged in before")
+		return faint.Render("○ 之前已登录")
 	}
-	return faint.Render("· not joined")
+	return faint.Render("· 未加入")
 }
 
 func stateLabel(st mux.TailnetStatus) string {
 	switch {
 	case !st.Enabled:
-		return faint.Render("○ off")
+		return faint.Render("○ 关闭")
 	case st.AuthURL != "" || st.State == "NeedsLogin":
-		return warn.Render("! needs login")
+		return warn.Render("! 需要登录")
 	case st.State == "Running":
-		return okStyle.Render(fmt.Sprintf("● connected (%d/%d online)", st.Online, st.Peers))
+		return okStyle.Render(fmt.Sprintf("● 已连接（%d/%d 在线）", st.Online, st.Peers))
 	case st.State == "":
-		return faint.Render("… starting")
+		return faint.Render("… 正在启动")
 	}
 	return faint.Render("… " + strings.ToLower(st.State))
 }
@@ -595,7 +595,7 @@ func (m *model) logout(name string) tea.Cmd {
 		defer cancel()
 		if !viaDaemon {
 			if x == nil {
-				return reply(fmt.Errorf("tailnets are still starting"))
+				return reply(fmt.Errorf("tailnet 仍在启动中"))
 			}
 			return reply(x.Logout(ctx, name))
 		}
@@ -608,7 +608,7 @@ func (m *model) logout(name string) tea.Cmd {
 		defer resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
 			b, _ := io.ReadAll(resp.Body)
-			return reply(fmt.Errorf("log out: %s", strings.TrimSpace(string(b))))
+			return reply(fmt.Errorf("退出登录：%s", strings.TrimSpace(string(b))))
 		}
 		return reply(nil)
 	}
@@ -651,7 +651,7 @@ func (l *loginState) refresh(m *model) {
 		for _, t := range m.cfg.Tailnets {
 			st, ok := m.daemon[t.Name]
 			if !ok {
-				st = mux.TailnetStatus{Name: t.Name, State: "not in the running daemon; restart it", Enabled: true}
+				st = mux.TailnetStatus{Name: t.Name, State: "不在运行中的守护进程中；请重启它", Enabled: true}
 			}
 			l.statuses = append(l.statuses, st)
 		}
@@ -715,21 +715,21 @@ func (m *model) loginSummary() string {
 			ok++
 		}
 	}
-	return fmt.Sprintf("%d of %d tailnets logged in.", ok, len(m.cfg.Tailnets))
+	return fmt.Sprintf("%d/%d 个 tailnet 已登录。", ok, len(m.cfg.Tailnets))
 }
 
 func (m *model) loginView() string {
 	l := m.login
 	var b strings.Builder
-	b.WriteString(title.Render("tailmux setup · log in") + "\n\n")
+	b.WriteString(title.Render("tailmux setup · 登录") + "\n\n")
 	if l.viaDaemon {
-		b.WriteString(faint.Render("  Logging in through the running daemon.") + "\n\n")
+		b.WriteString(faint.Render("  正在通过运行中的守护进程登录。") + "\n\n")
 	}
 	if l.err != "" {
 		b.WriteString(warn.Render("  "+l.err) + "\n\n")
 	}
 	if len(l.statuses) == 0 && l.err == "" {
-		b.WriteString(faint.Render("  Starting tailnets…") + "\n")
+		b.WriteString(faint.Render("  正在启动 tailnet…") + "\n")
 	}
 	done := 0
 	for i, st := range l.statuses {
@@ -748,29 +748,29 @@ func (m *model) loginView() string {
 		}
 		b.WriteString(line + "\n")
 		if st.AuthURL != "" {
-			hint := "enter to open"
+			hint := "按 enter 打开"
 			if l.opened[st.Name] {
-				hint = "opened; finish signing in"
+				hint = "已打开；请完成登录"
 			}
 			b.WriteString("      " + faint.Render(st.AuthURL+"  ("+hint+")") + "\n")
 		}
 	}
 	b.WriteString("\n")
 	if n := len(l.statuses); n > 0 && done == n {
-		b.WriteString(okStyle.Render(fmt.Sprintf("  All %d tailnets connected.", n)) + " " + faint.Render("Press esc to go back.") + "\n")
-		b.WriteString(faint.Render("  Next: "+startHint(m.cfg.TUN.Enabled)) + "\n")
+		b.WriteString(okStyle.Render(fmt.Sprintf("  全部 %d 个 tailnet 已连接。", n)) + " " + faint.Render("按 esc 返回。") + "\n")
+		b.WriteString(faint.Render("  下一步："+startHint(m.cfg.TUN.Enabled)) + "\n")
 	} else {
-		b.WriteString(faint.Render("  Each login page belongs to one tailnet: sign in with the account that owns it.") + "\n")
+		b.WriteString(faint.Render("  每个登录页属于一个 tailnet：用拥有它的账号登录。") + "\n")
 	}
-	b.WriteString("\n" + faint.Render("  ↑/↓ select · enter open login page · x log out · esc back"))
+	b.WriteString("\n" + faint.Render("  ↑/↓ 选择 · enter 打开登录页 · x 退出登录 · esc 返回"))
 	return box.Render(b.String())
 }
 
 func startHint(tun bool) string {
 	if tun {
-		return "sudo brew services start tailmux  (or: sudo tailmux up)"
+		return "sudo brew services start tailmux  （或：sudo tailmux up）"
 	}
-	return "brew services start tailmux  (or: tailmux up)"
+	return "brew services start tailmux  （或：tailmux up）"
 }
 
 func openBrowser(url string) {

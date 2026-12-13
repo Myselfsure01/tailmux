@@ -1,0 +1,49 @@
+name: Build Windows (zh-cn)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - name: go vet
+        run: go vet ./...
+      - name: service binary as the sidecar
+        run: |
+          triple=$(rustc -vV | sed -n 's/^host: //p')
+          scripts/fetch-wintun.sh desktop/src-tauri/binaries
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=2.0.0-zh -X main.selfUpdate=off" -o "desktop/src-tauri/binaries/tailmux-$triple.exe" ./cmd/tailmux
+          ls -la desktop/src-tauri/binaries/
+      - name: bundle
+        working-directory: desktop
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm tauri build --bundles nsis,msi --config '{"version":"2.0.0"}'
+      - name: list bundles
+        run: ls -la desktop/src-tauri/target/release/bundle/nsis/ desktop/src-tauri/target/release/bundle/msi/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tailmux-windows-zh
+          path: |
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+            desktop/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error

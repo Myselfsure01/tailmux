@@ -40,7 +40,7 @@
       {#if store.offline !== null}
         <div class="offline"><OfflineView dashboard message={store.offline} /></div>
       {:else if !store.loaded}
-        <div class="empty-state">Connecting to tailmux…</div>
+        <div class="empty-state">正在连接 tailmux…</div>
       {:else if manager.page === "overview"}
         <Overview />
       {:else if manager.page === "tailnets"}

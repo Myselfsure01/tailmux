@@ -150,7 +150,7 @@ fn sidecar_path() -> Option<PathBuf> {
 /// own prompt so the app never handles a password.
 #[tauri::command]
 async fn install_service() -> Result<String, String> {
-    let bin = sidecar_path().ok_or("The tailmux binary isn't bundled with this build and isn't on PATH.")?;
+    let bin = sidecar_path().ok_or("此构建未捆绑 tailmux 二进制文件，PATH 中也找不到。")?;
     tauri::async_runtime::spawn_blocking(move || run_elevated(&bin, &["service", "install"]))
         .await
         .map_err(|e| e.to_string())?
@@ -183,13 +183,13 @@ fn run_elevated(bin: &std::path::Path, args: &[&str]) -> Result<String, String> 
             .args(["-e", &format!("do shell script \"{}\" with administrator privileges", cmd.replace('"', "\\\""))])
             .output()
     };
-    let output = output.map_err(|e| format!("could not start the installer: {e}"))?;
+    let output = output.map_err(|e| format!("无法启动安装程序：{e}"))?;
     let out = String::from_utf8_lossy(&output.stdout).trim().to_string();
     let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
     if output.status.success() {
-        Ok(if out.is_empty() { "Service installed.".to_string() } else { out })
+        Ok(if out.is_empty() { "服务已安装。".to_string() } else { out })
     } else {
-        Err(if err.is_empty() { format!("installer exited with {}", output.status) } else { err })
+        Err(if err.is_empty() { format!("安装程序退出，状态：{}", output.status) } else { err })
     }
 }
 
@@ -232,7 +232,7 @@ pub fn run() {
     if snapshot.is_some() {
         // Capturing the webview to a file has no cross-platform API in
         // Tauri; CI uses desktop/scripts/screenshot.mjs instead.
-        eprintln!("--snapshot-page is not supported by the app; run `pnpm screenshot` (desktop/scripts/screenshot.mjs).");
+        eprintln!("--snapshot-page 不受此应用支持；请运行 `pnpm screenshot`（desktop/scripts/screenshot.mjs）。");
         std::process::exit(2);
     }
     let base = api::discover_base();
@@ -303,5 +303,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running tailmux");
+        .expect("运行 tailmux 时出错");
 }

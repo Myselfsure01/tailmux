@@ -84,7 +84,7 @@ func (m *Mux) serveConnect(w http.ResponseWriter, r *http.Request) {
 	defer up.Close()
 	hj, ok := w.(http.Hijacker)
 	if !ok {
-		http.Error(w, "hijack unsupported", http.StatusInternalServerError)
+		http.Error(w, "不支持 hijack", http.StatusInternalServerError)
 		return
 	}
 	w.WriteHeader(http.StatusOK)
@@ -177,7 +177,7 @@ func (m *Mux) serveStatus(w http.ResponseWriter, r *http.Request) {
 func (m *Mux) serveResolve(w http.ResponseWriter, r *http.Request) {
 	host := r.URL.Query().Get("host")
 	if host == "" {
-		http.Error(w, "missing ?host=", http.StatusBadRequest)
+		http.Error(w, "缺少 ?host= 参数", http.StatusBadRequest)
 		return
 	}
 	tgt, err := m.Resolve(r.Context(), host)
@@ -287,11 +287,11 @@ func uniq(s []string) []string {
 // the tailnet switches); progress shows up in /status.
 func (m *Mux) serveUpdate(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("X-Tailmux") == "" {
-		http.Error(w, "missing X-Tailmux header", http.StatusForbidden)
+		http.Error(w, "缺少 X-Tailmux 请求头", http.StatusForbidden)
 		return
 	}
 	if m.TriggerUpdate == nil {
-		http.Error(w, "updates are disabled", http.StatusNotImplemented)
+		http.Error(w, "更新功能已禁用", http.StatusNotImplemented)
 		return
 	}
 	if err := m.TriggerUpdate(); err != nil {
@@ -305,11 +305,11 @@ func (m *Mux) serveUpdate(w http.ResponseWriter, r *http.Request) {
 // serveRepair re-applies routes and DNS and flushes the OS resolver cache.
 func (m *Mux) serveRepair(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("X-Tailmux") == "" {
-		http.Error(w, "missing X-Tailmux header", http.StatusForbidden)
+		http.Error(w, "缺少 X-Tailmux 请求头", http.StatusForbidden)
 		return
 	}
 	if m.Repair == nil {
-		http.Error(w, "nothing to repair: TUN mode is off", http.StatusNotImplemented)
+		http.Error(w, "无需修复：TUN 模式未开启", http.StatusNotImplemented)
 		return
 	}
 	m.Repair()

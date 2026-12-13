@@ -36,8 +36,8 @@
 
 <svelte:window onclick={() => (menuFor = null)} onkeydown={(e) => { if (e.key === "Escape") menuFor = null; }} />
 
-<PageHeader title="Tailnets" subtitle="{store.runningCount} of {store.tailnets.length} connected">
-  <button class="btn prominent" onclick={() => (manager.showAdd = true)}><Icon name="plus" size={12} stroke={2.5} />Add tailnet</button>
+<PageHeader title="Tailnets" subtitle="{store.runningCount}/{store.tailnets.length} 已连接">
+  <button class="btn prominent" onclick={() => (manager.showAdd = true)}><Icon name="plus" size={12} stroke={2.5} />添加 tailnet</button>
 </PageHeader>
 <div class="scroll">
   <div class="list">
@@ -51,20 +51,20 @@
           <span class="state" style:color={stateColor(t)}>{stateWord(t)}</span>
           <span class="spacer"></span>
           {#if t.auth_url}
-            <button class="btn prominent" onclick={() => manager.openLogin(t.auth_url!)}>Log in…</button>
+            <button class="btn prominent" onclick={() => manager.openLogin(t.auth_url!)}>登录…</button>
           {/if}
           <PillSwitch label={t.name} disabled={store.pending.has(t.name)} on={t.enabled} tint={c} onchange={(on) => store.setEnabled(t.name, on)} />
           <span class="menu-wrap">
-            <button class="more" title="More actions for {t.name}" aria-expanded={menuFor === t.name} onclick={(e) => { e.stopPropagation(); menuFor = menuFor === t.name ? null : t.name; }}>
+            <button class="more" title="{t.name} 的更多操作" aria-expanded={menuFor === t.name} onclick={(e) => { e.stopPropagation(); menuFor = menuFor === t.name ? null : t.name; }}>
               <Icon name="ellipsis" size={16} stroke={1.6} />
             </button>
             {#if menuFor === t.name}
-              <div class="menu" role="group" aria-label="Tailnet actions">
-                {#if t.suffix}<button onclick={() => manager.copy(t.suffix!)}>Copy MagicDNS suffix</button>{/if}
-                {#if t.self_ips?.[0]}<button onclick={() => manager.copy(t.self_ips![0])}>Copy this device's IP</button>{/if}
+              <div class="menu" role="group" aria-label="Tailnet 操作">
+                {#if t.suffix}<button onclick={() => manager.copy(t.suffix!)}>复制 MagicDNS 后缀</button>{/if}
+                {#if t.self_ips?.[0]}<button onclick={() => manager.copy(t.self_ips![0])}>复制本设备的 IP</button>{/if}
                 <hr />
-                {#if !t.auth_url}<button onclick={() => (confirm = { name: t.name, kind: "logout" })}>Log out…</button>{/if}
-                <button class="danger" onclick={() => (confirm = { name: t.name, kind: "remove" })}>Remove…</button>
+                {#if !t.auth_url}<button onclick={() => (confirm = { name: t.name, kind: "logout" })}>退出登录…</button>{/if}
+                <button class="danger" onclick={() => (confirm = { name: t.name, kind: "remove" })}>移除…</button>
               </div>
             {/if}
           </span>
@@ -72,10 +72,10 @@
         <div class="details">
           {#each [
             ["MagicDNS", t.suffix ?? "–"],
-            ["This device", t.self_ips?.[0] ?? "–"],
-            ["Devices", `${t.online}/${t.peers} online`],
-            ["Routes", String(t.routes?.length ?? 0)],
-            ...(s ? [["Transferred", formatBytes(s.rx_total + s.tx_total)]] : []),
+            ["本设备", t.self_ips?.[0] ?? "–"],
+            ["设备", `${t.online}/${t.peers} 在线`],
+            ["路由", String(t.routes?.length ?? 0)],
+            ...(s ? [["已传输流量", formatBytes(s.rx_total + s.tx_total)]] : []),
           ] as [label, value]}
             <div class="detail">
               <div class="dl secondary">{label}</div>
@@ -85,10 +85,10 @@
         </div>
         {#if needsSignature(t) && t.lock?.sign_command}
           <div class="lock">
-            <div class="lock-note">This tailnet uses Tailnet Lock, and its devices ignore this one until it's signed. Run this on a signing device:</div>
+            <div class="lock-note">此 tailnet 启用了 Tailnet Lock，在本设备获得签名之前，其他设备会忽略它。请在有签名权限的设备上运行：</div>
             <div class="lock-cmd">
               <span class="mono selectable">{t.lock.sign_command}</span>
-              <button class="btn" onclick={() => manager.copy(t.lock!.sign_command!)}>Copy</button>
+              <button class="btn" onclick={() => manager.copy(t.lock!.sign_command!)}>复制</button>
             </div>
           </div>
         {/if}
@@ -101,53 +101,53 @@
       </div>
     {/each}
     {#if store.tailnets.length === 0}
-      <div class="empty secondary">No tailnets yet. Add one to get started.</div>
+      <div class="empty secondary">暂无 tailnet。添加一个即可开始。</div>
     {/if}
   </div>
 </div>
 
-<dialog bind:this={addDialog} aria-label="Add a tailnet" onclose={closeAdd} oncancel={closeAdd}>
+<dialog bind:this={addDialog} aria-label="添加 tailnet" onclose={closeAdd} oncancel={closeAdd}>
   <div class="sheet">
-    <h2>Add a tailnet</h2>
+    <h2>添加 tailnet</h2>
     {#if manager.addedLoginURL}
-      <p>Almost there: sign in to this tailnet with the account that owns it.</p>
+      <p>就快好了：使用拥有此 tailnet 的账号登录。</p>
       <div class="url mono secondary selectable">{manager.addedLoginURL}</div>
       <div class="actions">
-        <button class="btn" onclick={closeAdd}>Done</button>
-        <button class="btn prominent" onclick={() => manager.openLogin(manager.addedLoginURL!)}>Open login page</button>
+        <button class="btn" onclick={closeAdd}>完成</button>
+        <button class="btn prominent" onclick={() => manager.openLogin(manager.addedLoginURL!)}>打开登录页面</button>
       </div>
     {:else}
       <form onsubmit={(e) => { e.preventDefault(); void manager.addTailnet(); }}>
-        <label><span>Name</span><input class="field" bind:value={manager.newName} placeholder="work" autocomplete="off" /></label>
-        <label><span>Control server</span><input class="field" bind:value={manager.newControl} placeholder="Tailscale (leave empty) or a Headscale URL" autocomplete="off" /></label>
-        <label><span>Auth key</span><input class="field" type="password" bind:value={manager.newKey} placeholder="optional; empty logs in through the browser" autocomplete="off" /></label>
-        <div class="note secondary">The name is also a DNS suffix: devices become host.name.</div>
+        <label><span>名称</span><input class="field" bind:value={manager.newName} placeholder="work" autocomplete="off" /></label>
+        <label><span>控制服务器</span><input class="field" bind:value={manager.newControl} placeholder="Tailscale（留空）或 Headscale URL" autocomplete="off" /></label>
+        <label><span>认证密钥</span><input class="field" type="password" bind:value={manager.newKey} placeholder="可选；留空则通过浏览器登录" autocomplete="off" /></label>
+        <div class="note secondary">名称同时也是 DNS 后缀：设备地址为 host.name。</div>
         {#if manager.error}<div class="err">{manager.error}</div>{/if}
         <div class="actions">
-          <button type="button" class="btn" onclick={closeAdd}>Cancel</button>
-          <button type="submit" class="btn prominent" disabled={!manager.newName.trim() || manager.busy}>Add</button>
+          <button type="button" class="btn" onclick={closeAdd}>取消</button>
+          <button type="submit" class="btn prominent" disabled={!manager.newName.trim() || manager.busy}>添加</button>
         </div>
       </form>
     {/if}
   </div>
 </dialog>
 
-<dialog bind:this={confirmDialog} aria-label="Confirm tailnet action" onclose={() => (confirm = null)} oncancel={() => (confirm = null)}>
+<dialog bind:this={confirmDialog} aria-label="确认 tailnet 操作" onclose={() => (confirm = null)} oncancel={() => (confirm = null)}>
   <div class="sheet confirm">
     {#if confirm?.kind === "logout"}
-      <h2>Log out of {confirm.name}?</h2>
-      <p class="secondary">This device leaves the tailnet; you'll need to log in again.</p>
+      <h2>退出 {confirm.name}？</h2>
+      <p class="secondary">本设备将离开该 tailnet，之后需要重新登录。</p>
     {:else}
-      <h2>Remove {confirm?.name}?</h2>
-      <p class="secondary">Removes {confirm?.name} and signs this device out of it. Adding it back needs a new login.</p>
+      <h2>移除 {confirm?.name}？</h2>
+      <p class="secondary">将移除 {confirm?.name} 并使本设备退出登录。重新添加时需要再次登录。</p>
     {/if}
     <div class="actions">
-      <button class="btn" onclick={() => (confirm = null)}>Cancel</button>
+      <button class="btn" onclick={() => (confirm = null)}>取消</button>
       <button class="btn danger" onclick={() => {
         const c = confirm!;
         confirm = null;
         void (c.kind === "logout" ? manager.logout(c.name) : manager.remove(c.name));
-      }}>{confirm?.kind === "logout" ? "Log out" : "Remove"}</button>
+      }}>{confirm?.kind === "logout" ? "退出登录" : "移除"}</button>
     </div>
   </div>
 </dialog>

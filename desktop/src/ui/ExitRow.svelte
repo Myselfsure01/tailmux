@@ -9,23 +9,23 @@
   let e = $derived(store.exit);
   let broken = $derived(e !== null && !e.active);
   let detail = $derived.by(() => {
-    if (!e) return "None";
-    if (!e.active) return e.error ? `${exitLabel(e)}: ${e.error}` : `${exitLabel(e)} isn't usable`;
+    if (!e) return "无";
+    if (!e.active) return e.error ? `${exitLabel(e)}: ${e.error}` : `${exitLabel(e)} 当前不可用`;
     return `${exitLabel(e)} · ${e.tailnet}`;
   });
   let help = $derived(
     !e
-      ? "Internet traffic goes out directly. Pick an exit node to send it through a device in a tailnet."
+      ? "互联网流量直接出站。选择一个出口节点，即可经 tailnet 中的设备出站。"
       : broken
-        ? "Traffic that no tailnet claims is blocked until the exit node works again (the local network stays direct)."
-        : `Traffic that no tailnet claims leaves through ${e.fqdn || e.node} (the local network stays direct).`,
+        ? "在出口节点恢复可用之前，未被任何 tailnet 认领的流量将被阻断（本地网络保持直连）。"
+        : `未被任何 tailnet 认领的流量经 ${e.fqdn || e.node} 出站（本地网络保持直连）。`,
   );
 </script>
 
 <button class="row" title={help} {onclick}>
   <span class="ic" class:on={e !== null && !broken} class:warn={broken}><Icon name={broken ? "warning" : "globe"} size={14} /></span>
   <div class="text">
-    <div class="name">Exit node</div>
+    <div class="name">出口节点</div>
     <div class="detail" class:warn={broken}>{detail}</div>
   </div>
   <span class="spacer"></span>

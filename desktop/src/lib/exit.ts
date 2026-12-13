@@ -81,7 +81,7 @@ export function groupExitNodes(nodes: ExitNodeInfo[], query: string): ExitGroups
       g.nodes.push(n);
       continue;
     }
-    const name = l?.country || "Unknown";
+    const name = l?.country || "未知";
     let c = countries.find((c) => c.name === name);
     if (!c) countries.push((c = { name, code: l?.country_code ?? "", cities: [], nodes: [] }));
     c.nodes.push(n);

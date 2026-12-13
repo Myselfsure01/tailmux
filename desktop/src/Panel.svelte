@@ -47,11 +47,11 @@
     <span class="dots"><DotsIcon lit={store.runningCount} reachable={store.offline === null} size={26} /></span>
     <div class="brand">
       <Wordmark size={17} />
-      {#if store.offline !== null}<span class="sub secondary">Not running</span>{/if}
+      {#if store.offline !== null}<span class="sub secondary">未运行</span>{/if}
     </div>
     <span class="spacer"></span>
-    <button class="hbtn" title="Open tailmux" aria-label="Open tailmux" onclick={() => invoke("show_main")}><Icon name="gear-fill" size={15} /></button>
-    <button class="hbtn" title="Quit" aria-label="Quit" onclick={() => invoke("quit")}><Icon name="door" size={15} /></button>
+    <button class="hbtn" title="打开 tailmux" aria-label="打开 tailmux" onclick={() => invoke("show_main")}><Icon name="gear-fill" size={15} /></button>
+    <button class="hbtn" title="退出" aria-label="退出" onclick={() => invoke("quit")}><Icon name="door" size={15} /></button>
   </div>
 
   {#if store.update}
@@ -62,11 +62,11 @@
     <OfflineView message={store.offline} />
   {:else if picking}
     <div class="pick-head">
-      <button class="hbtn" title="Back" aria-label="Back" onclick={closePicker}><Icon name="chevron-left" size={14} stroke={2.2} /></button>
-      <span class="pick-title">Exit node</span>
+      <button class="hbtn" title="返回" aria-label="返回" onclick={closePicker}><Icon name="chevron-left" size={14} stroke={2.2} /></button>
+      <span class="pick-title">出口节点</span>
     </div>
     <!-- svelte-ignore a11y_autofocus -->
-    <input class="field" bind:value={query} placeholder="Search devices, countries and cities" type="search" autocomplete="off" autofocus />
+    <input class="field" bind:value={query} placeholder="搜索设备、国家和城市" type="search" autocomplete="off" autofocus />
     <div class="pick-list"><ExitList {query} /></div>
   {:else}
     <ThroughputChart height={96} />

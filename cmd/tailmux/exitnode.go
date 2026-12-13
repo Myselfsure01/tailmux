@@ -34,7 +34,7 @@ func exitNode(cfg *mux.Config, args []string) error {
 		return listExitNodes(en, strings.Join(args, " "))
 	case "use", "set":
 		if len(args) == 0 {
-			return fmt.Errorf("usage: tailmux exit-node use <name|name.tailnet|ip|country|city>")
+			return fmt.Errorf("用法：tailmux exit-node use <name|name.tailnet|ip|country|city>")
 		}
 		n, err := pickExitNode(en.Nodes, strings.Join(args, " "))
 		if err != nil {
@@ -44,37 +44,37 @@ func exitNode(cfg *mux.Config, args []string) error {
 	case "off", "none":
 		return setExitNode(cfg, "", "")
 	}
-	return fmt.Errorf("usage: tailmux exit-node [list [filter] | use <node> | off]")
+	return fmt.Errorf("用法：tailmux exit-node [list [filter] | use <node> | off]")
 }
 
 func listExitNodes(en exitNodes, filter string) error {
 	if c := en.Current; c != nil {
-		state := "in use"
+		state := "使用中"
 		if !c.Active {
-			state = "NOT in use, traffic is blocked: " + c.Error
+			state = "未在使用，流量已被阻断：" + c.Error
 		}
-		fmt.Printf("exit node: %s via %s (%s)\n\n", cmpOr(c.Name, c.Node), c.Tailnet, state)
+		fmt.Printf("出口节点：%s，经 %s（%s）\n\n", cmpOr(c.Name, c.Node), c.Tailnet, state)
 	} else {
-		fmt.Printf("exit node: none (traffic outside your tailnets goes direct)\n\n")
+		fmt.Printf("出口节点：无（tailnet 之外的流量直连）\n\n")
 	}
 	if len(en.Nodes) == 0 {
-		fmt.Println("no device in your tailnets offers itself as an exit node")
+		fmt.Println("你的 tailnet 中没有设备提供自己作为出口节点")
 		return nil
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, " \tNAME\tTAILNET\tLOCATION\tSTATUS")
+	fmt.Fprintln(tw, " \t名称\tTAILNET\t位置\t状态")
 	shown := 0
 	for _, n := range en.Nodes {
 		if filter != "" && !exitMatches(n, filter, true) {
 			continue
 		}
 		shown++
-		sel, st, loc := " ", "offline", ""
+		sel, st, loc := " ", "离线", ""
 		if n.Selected {
 			sel = "*"
 		}
 		if n.Online {
-			st = "online"
+			st = "在线"
 		}
 		if n.Mullvad && !n.Online {
 			st = "" // Mullvad's nodes don't report presence
@@ -86,7 +86,7 @@ func listExitNodes(en exitNodes, filter string) error {
 	}
 	tw.Flush()
 	if shown == 0 {
-		fmt.Printf("nothing matches %q\n", filter)
+		fmt.Printf("没有与 %q 匹配的\n", filter)
 	}
 	return nil
 }
@@ -139,10 +139,10 @@ func pickExitNode(nodes []mux.ExitNodeInfo, q string) (mux.ExitNodeInfo, error) 
 		for _, n := range exact {
 			names = append(names, n.Name+"."+n.Tailnet)
 		}
-		return mux.ExitNodeInfo{}, fmt.Errorf("%q is in several tailnets; say which: %s", q, strings.Join(names, ", "))
+		return mux.ExitNodeInfo{}, fmt.Errorf("%q 存在于多个 tailnet 中；请指明哪个：%s", q, strings.Join(names, ", "))
 	}
 	if len(placed) == 0 {
-		return mux.ExitNodeInfo{}, fmt.Errorf("no exit node matches %q (see `tailmux exit-node list`)", q)
+		return mux.ExitNodeInfo{}, fmt.Errorf("没有出口节点与 %q 匹配（见 `tailmux exit-node list`）", q)
 	}
 	best := placed[0]
 	for _, n := range placed[1:] {
@@ -160,7 +160,7 @@ func setExitNode(cfg *mux.Config, tailnet, node string) error {
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := (&http.Client{Timeout: 20 * time.Second, Transport: &http.Transport{Proxy: nil}}).Do(req)
 	if err != nil {
-		return fmt.Errorf("is `tailmux up` running? %w", err)
+		return fmt.Errorf("`tailmux up` 在运行吗？%w", err)
 	}
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(resp.Body)
@@ -173,11 +173,11 @@ func setExitNode(cfg *mux.Config, tailnet, node string) error {
 	json.Unmarshal(b, &r)
 	switch c := r.Current; {
 	case c == nil:
-		fmt.Println("exit node off; traffic outside your tailnets goes direct")
+		fmt.Println("出口节点已关闭；tailnet 之外的流量直连")
 	case c.Active:
-		fmt.Printf("using %s (%s) as the exit node\n", cmpOr(c.Name, c.Node), c.Tailnet)
+		fmt.Printf("正在使用 %s（%s）作为出口节点\n", cmpOr(c.Name, c.Node), c.Tailnet)
 	default:
-		fmt.Printf("exit node set to %s (%s), but it isn't usable yet: %s\n", cmpOr(c.Name, c.Node), c.Tailnet, c.Error)
+		fmt.Printf("出口节点已设为 %s（%s），但尚不可用：%s\n", cmpOr(c.Name, c.Node), c.Tailnet, c.Error)
 	}
 	return nil
 }

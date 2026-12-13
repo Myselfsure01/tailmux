@@ -112,7 +112,7 @@ func (m *Manager) Check(ctx context.Context) (Status, error) {
 	return st, nil
 }
 
-var ErrBusy = errors.New("an update is already running")
+var ErrBusy = errors.New("已有更新正在进行")
 
 // Install installs the latest release (checking first if needed).
 func (m *Manager) Install(ctx context.Context) error {

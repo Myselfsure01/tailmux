@@ -36,16 +36,16 @@ func (m *Mux) SetExitNode(ctx context.Context, tailnet, node string) (*ExitStatu
 	if tailnet != "" || node != "" {
 		t := m.get(tailnet)
 		if t == nil {
-			return nil, fmt.Errorf("no tailnet named %q", tailnet)
+			return nil, fmt.Errorf("没有名为 %q 的 tailnet", tailnet)
 		}
 		p := findPeer(t.Snapshot().Peers, node)
 		switch {
 		case node == "":
-			return nil, errors.New("which exit node? (name, IP or ID)")
+			return nil, errors.New("要使用哪个出口节点？（名称、IP 或 ID）")
 		case p == nil:
-			return nil, fmt.Errorf("no device %q in tailnet %s", node, tailnet)
+			return nil, fmt.Errorf("tailnet %s 中没有设备 %q", node, tailnet)
 		case !p.Exit:
-			return nil, fmt.Errorf("%s does not offer itself as an exit node", p.Name)
+			return nil, fmt.Errorf("%s 未提供出口节点服务", p.Name)
 		}
 		// Save the MagicDNS name: readable, and stable for Mullvad nodes.
 		want = &ExitNodeConfig{Tailnet: tailnet, Node: cmpOr(p.FQDN, node)}
@@ -65,7 +65,7 @@ func (m *Mux) SetExitNode(ctx context.Context, tailnet, node string) (*ExitStatu
 	}
 	m.rebuild()
 	if err := m.editConfig(func(c *Config) { c.ExitNode = want }); err != nil {
-		return m.exitStatus(), fmt.Errorf("switched, but saving the config failed: %w", err)
+		return m.exitStatus(), fmt.Errorf("已切换，但保存配置失败：%w", err)
 	}
 	return m.exitStatus(), nil
 }
@@ -79,10 +79,10 @@ func (m *Mux) exitTailnet() (*Tailnet, error) {
 	}
 	t := m.get(e.Tailnet)
 	if t == nil {
-		return nil, fmt.Errorf("exit node %s: tailnet %s was removed", e.Node, e.Tailnet)
+		return nil, fmt.Errorf("出口节点 %s：tailnet %s 已被移除", e.Node, e.Tailnet)
 	}
 	if ok, why := t.exitReady(); !ok {
-		return nil, fmt.Errorf("exit node %s: %s", e.Node, why)
+		return nil, fmt.Errorf("出口节点 %s：%s", e.Node, why)
 	}
 	return t, nil
 }
@@ -107,7 +107,7 @@ func (m *Mux) trackExit(c net.Conn, via *ExitNodeConfig) (net.Conn, error) {
 	defer s.mu.Unlock()
 	if !sameExitNode(m.exitCfg.Load(), via) {
 		c.Close()
-		return nil, errors.New("exit node changed")
+		return nil, errors.New("出口节点已变更")
 	}
 	ec := &exitConn{Conn: c, set: s}
 	if s.conns == nil {
@@ -173,7 +173,7 @@ func (m *Mux) exitStatus() *ExitStatus {
 	s := &ExitStatus{Tailnet: e.Tailnet, Node: e.Node}
 	t := m.get(e.Tailnet)
 	if t == nil {
-		s.Error = "tailnet " + e.Tailnet + " was removed"
+		s.Error = "tailnet " + e.Tailnet + " 已被移除"
 		return s
 	}
 	if p := findPeer(t.Snapshot().Peers, e.Node); p != nil {
@@ -323,7 +323,7 @@ func (m *Mux) serveSetExitNode(w http.ResponseWriter, r *http.Request) {
 	}
 	var e ExitNodeConfig
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&e); err != nil {
-		http.Error(w, "bad JSON: "+err.Error(), http.StatusBadRequest)
+		http.Error(w, "JSON 格式错误："+err.Error(), http.StatusBadRequest)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)

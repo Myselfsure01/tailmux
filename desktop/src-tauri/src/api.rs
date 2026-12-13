@@ -91,7 +91,7 @@ pub fn call(base: &str, method: &str, path: &str, body: Option<Value>) -> Result
             "POST" => agent.post(&url),
             "PUT" => agent.put(&url),
             "DELETE" => agent.delete(&url).force_send_body(),
-            other => return Err(format!("unsupported method {other}")),
+            other => return Err(format!("不支持的方法 {other}")),
         }
         .header("X-Tailmux", "1");
         match body {
@@ -112,17 +112,17 @@ pub fn call(base: &str, method: &str, path: &str, body: Option<Value>) -> Result
     if text.trim().is_empty() {
         return Ok(Value::Null);
     }
-    serde_json::from_str(&text).map_err(|e| format!("bad JSON from {path}: {e}"))
+    serde_json::from_str(&text).map_err(|e| format!("{path} 返回的 JSON 无效：{e}"))
 }
 
 fn describe(e: &ureq::Error) -> String {
     match e {
         ureq::Error::Io(io) => match io.kind() {
-            std::io::ErrorKind::ConnectionRefused => "connection refused".to_string(),
-            std::io::ErrorKind::TimedOut => "timed out".to_string(),
+            std::io::ErrorKind::ConnectionRefused => "连接被拒绝".to_string(),
+            std::io::ErrorKind::TimedOut => "连接超时".to_string(),
             _ => io.to_string(),
         },
-        ureq::Error::Timeout(_) => "timed out".to_string(),
+        ureq::Error::Timeout(_) => "连接超时".to_string(),
         other => other.to_string(),
     }
 }

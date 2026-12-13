@@ -14,8 +14,8 @@
   type Result = { icon: string; label: string; detail: string; page: Page; alias?: string };
   let results = $derived.by(() => {
     const q = query.trim().toLowerCase();
-    const matches: Result[] = pages.filter(p => pageTitle(p).toLowerCase().includes(q))
-      .map(page => ({ icon: pageIcons[page], label: pageTitle(page), detail: "Page", page }));
+    const matches: Result[] = pages.filter(p => p.includes(q) || pageTitle(p).toLowerCase().includes(q))
+      .map(page => ({ icon: pageIcons[page], label: pageTitle(page), detail: "页面", page }));
     if (q) {
       for (const p of manager.peers) {
         if ([p.alias, p.fqdn, ...(p.ips ?? [])].some(value => value.toLowerCase().includes(q))) {
@@ -63,18 +63,18 @@
 <header>
   <div class="brand"><DotsIcon lit={store.runningCount} reachable={!!store.status} size={21} /><Wordmark size={20} /></div>
   <button class="jump" onclick={open} disabled={!store.status}>
-    <Icon name="search" /> Jump to a page or device… <kbd>Ctrl K</kbd>
+    <Icon name="search" /> 跳转到页面或设备… <kbd>Ctrl K</kbd>
   </button>
   <div class="service secondary">
     <span class="indicator" style:color={store.status ? "var(--green)" : "var(--orange)"}></span>
-    {store.status ? "Service running" : store.loaded ? "Service offline" : "Connecting…"}
-    <button class="btn plain" title="Refresh" aria-label="Refresh" disabled={refreshing} onclick={refresh}><Icon name="refresh" size={16} /></button>
+    {store.status ? "服务运行中" : store.loaded ? "服务离线" : "连接中…"}
+    <button class="btn plain" title="刷新" aria-label="刷新" disabled={refreshing} onclick={refresh}><Icon name="refresh" size={16} /></button>
   </div>
 </header>
-<dialog bind:this={dialog} onclose={() => query = ""} aria-label="Jump to a page or device">
+<dialog bind:this={dialog} onclose={() => query = ""} aria-label="跳转到页面或设备">
   <div class="entry">
     <Icon name="search" size={17} />
-    <input bind:this={input} bind:value={query} oninput={() => selected = 0} placeholder="Find a page, device or IP address" aria-label="Search" autocomplete="off" />
+    <input bind:this={input} bind:value={query} oninput={() => selected = 0} placeholder="查找页面、设备或 IP 地址" aria-label="搜索" autocomplete="off" />
     <button class="btn plain" onclick={() => dialog.close()}>Esc</button>
   </div>
   <div class="results">
@@ -83,7 +83,7 @@
         <Icon name={result.icon} /><span class="truncate">{result.label}</span><small>{result.detail}</small>
       </button>
     {:else}
-      <div class="empty-state">No matching pages or devices</div>
+      <div class="empty-state">没有匹配的页面或设备</div>
     {/each}
   </div>
 </dialog>

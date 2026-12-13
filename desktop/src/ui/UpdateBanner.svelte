@@ -8,16 +8,16 @@
   let icon = $derived(info.state === "installing" ? "refresh" : info.state === "failed" ? "warning" : "download");
   let title = $derived.by(() => {
     switch (info.state) {
-      case "installing": return `Updating to ${v}…`;
-      case "installed": return `Restarting on ${v}…`;
-      case "failed": return `Update to ${v} failed`;
-      default: return `tailmux ${v} is available`;
+      case "installing": return `正在更新到 ${v}…`;
+      case "installed": return `正在重启到 ${v}…`;
+      case "failed": return `更新到 ${v} 失败`;
+      default: return `tailmux ${v} 已发布`;
     }
   });
   let detail = $derived.by(() => {
     if (info.state === "failed") return info.error ?? "";
-    if (info.state === "installing") return "Downloading and installing the new release.";
-    return `You have ${info.current}.` + (info.auto ? " It installs itself automatically too." : "");
+    if (info.state === "installing") return "正在下载并安装新版本。";
+    return `当前版本 ${info.current}。` + (info.auto ? "也会自动安装。" : "");
   });
 </script>
 
@@ -29,7 +29,7 @@
   </div>
   <span class="spacer"></span>
   {#if info.state !== "installing" && info.state !== "installed"}
-    <button class="update" onclick={() => store.startUpdate()}>{info.state === "failed" ? "Retry" : "Update"}</button>
+    <button class="update" onclick={() => store.startUpdate()}>{info.state === "failed" ? "重试" : "更新"}</button>
   {/if}
 </div>
 

@@ -57,9 +57,9 @@ fn icon(app: &AppHandle, lit: Option<usize>) -> Image<'static> {
 }
 
 pub fn setup(app: &AppHandle, base: String) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open tailmux", true, None::<&str>)?;
-    let panel = MenuItem::with_id(app, "panel", "Show panel", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "打开 tailmux", true, None::<&str>)?;
+    let panel = MenuItem::with_id(app, "panel", "打开面板", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     // Linux tray icons only have a menu, no click events, so the panel
     // needs an entry there.
@@ -72,7 +72,7 @@ pub fn setup(app: &AppHandle, base: String) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon(app, None))
         .icon_as_template(true)
-        .tooltip("tailmux: connecting")
+        .tooltip("tailmux：连接中")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
@@ -102,9 +102,9 @@ pub fn setup(app: &AppHandle, base: String) -> tauri::Result<()> {
                 let (lit, tip) = match api::call(&base, "GET", "status", None) {
                     Ok(v) => {
                         let (running, total) = api::running_count(&v);
-                        (Some(running), format!("tailmux: {running} of {total} tailnets connected"))
+                        (Some(running), format!("tailmux：{total} 个 tailnet 中已连接 {running} 个"))
                     }
-                    Err(_) => (None, "tailmux: daemon not running".to_string()),
+                    Err(_) => (None, "tailmux：守护进程未运行".to_string()),
                 };
                 let next = (lit, tip.clone());
                 if last.as_ref() != Some(&next) {

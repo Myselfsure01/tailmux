@@ -117,7 +117,7 @@ func (s *System) newDevice() (*Engine, error) {
 	}
 	dev, err := wgtun.CreateTUN(name, s.cfg.TUN.MTU)
 	if err != nil {
-		return nil, fmt.Errorf("create tun %q (are you root?): %w", name, err)
+		return nil, fmt.Errorf("创建 TUN 设备 %q 失败（是否以 root 运行？）：%w", name, err)
 	}
 	ifname, err := dev.Name()
 	if err != nil {
@@ -138,7 +138,7 @@ func (s *System) newDevice() (*Engine, error) {
 	if err := s.os.up(ifname, s.fake.Gateway(), s.fake.Prefix(), s.cfg.TUN.MTU); err != nil {
 		s.os.close(ifname) // policy rules outlive the link
 		eng.close()
-		return nil, fmt.Errorf("configure %s: %w", ifname, err)
+		return nil, fmt.Errorf("配置 %s 失败：%w", ifname, err)
 	}
 	// Publish only a configured device. Every close (including the engine's
 	// fatal-error path) must retire it before the OS can reuse its name.

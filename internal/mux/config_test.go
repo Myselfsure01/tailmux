@@ -84,7 +84,7 @@ func TestNewStateSkipsOldLogins(t *testing.T) {
 
 func TestNormalizeState(t *testing.T) {
 	c := &Config{Tailnets: []TailnetConfig{{Name: "a"}, {Name: "b", State: "A"}}}
-	if err := c.Normalize(); err == nil || !strings.Contains(err.Error(), "share") {
+	if err := c.Normalize(); err == nil || !strings.Contains(err.Error(), "共用") {
 		t.Fatalf("shared state: %v", err)
 	}
 	c = &Config{Tailnets: []TailnetConfig{{Name: "a", State: "../x"}}}

@@ -26,7 +26,7 @@ func seedSystemConfig(path string, userConfig string) error {
 		if c, err := mux.ReadConfig(userConfig); err == nil && len(c.Tailnets) > 0 {
 			c.StateDir = "" // the service keeps its own
 			c.TUN.Enabled = true
-			fmt.Printf("using the tailnets from %s\n", userConfig)
+			fmt.Printf("使用 %s 中的 tailnet\n", userConfig)
 			return c.Save(path)
 		}
 	}
@@ -35,7 +35,7 @@ func seedSystemConfig(path string, userConfig string) error {
 		return err
 	}
 	c.TUN.Enabled = true
-	fmt.Printf("wrote a starter config to %s; add your tailnets with `tailmux setup -config %s`\n", path, path)
+	fmt.Printf("已将起始配置写入 %s；用 `tailmux setup -config %s` 添加你的 tailnet\n", path, path)
 	return c.Save(path)
 }
 
@@ -54,7 +54,7 @@ func installBinary(dst string) (string, error) {
 		return src, nil
 	}
 	if err := copyFile(src, dst, 0o755); err != nil {
-		return "", fmt.Errorf("install %s: %w", dst, err)
+		return "", fmt.Errorf("安装 %s：%w", dst, err)
 	}
 	return dst, nil
 }

@@ -200,7 +200,7 @@ func (d darwinOS) setDNS(ifname string, domains, searchDomains []string, server 
 	}
 	for _, dom := range domains {
 		if dom == searchResolverFile {
-			return false, fmt.Errorf("DNS domain %q is reserved for search domains", dom)
+			return false, fmt.Errorf("DNS 域名 %q 是搜索域的保留名", dom)
 		}
 	}
 	want := map[string]bool{}
@@ -211,7 +211,7 @@ func (d darwinOS) setDNS(ifname string, domains, searchDomains []string, server 
 			return false, err
 		}
 		if err == nil && !bytes.HasPrefix(cur, []byte(resolverMarker)) {
-			return false, fmt.Errorf("DNS search resolver %s is not owned by tailmux", path)
+			return false, fmt.Errorf("DNS 搜索解析器 %s 不属于 tailmux", path)
 		}
 		// Rewriting an identical file still makes configd announce a
 		// network change to every app, so only write what differs.
@@ -253,7 +253,7 @@ func (d darwinOS) setDNS(ifname string, domains, searchDomains []string, server 
 	if allDNS {
 		out := runScutil("d.init", "d.add ServerAddresses * "+server.String(), `d.add SupplementalMatchDomains * ""`, "set "+defaultResolverKey)
 		if out != "" {
-			return false, fmt.Errorf("scutil set %s: %s", defaultResolverKey, out)
+			return false, fmt.Errorf("scutil 设置 %s 失败：%s", defaultResolverKey, out)
 		}
 	}
 	return true, nil
@@ -292,7 +292,7 @@ func (d darwinOS) dnsIntact(_ string, domains, searchDomains []string) bool {
 func searchResolverBody(domains []string) ([]byte, error) {
 	for _, dom := range domains {
 		if err := dnsname.ValidLabel(dom); err != nil {
-			return nil, fmt.Errorf("invalid DNS search domain %q: %w", dom, err)
+			return nil, fmt.Errorf("DNS 搜索域 %q 无效：%w", dom, err)
 		}
 	}
 	return []byte(resolverMarker + "search " + strings.Join(domains, " ") + "\n"), nil

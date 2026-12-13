@@ -8,7 +8,7 @@ import (
 	"github.com/GrowlyX/tailmux/internal/mux"
 )
 
-var errUnsupported = errors.New("tun mode is only supported on macOS and Linux")
+var errUnsupported = errors.New("TUN 模式仅支持 macOS 和 Linux")
 
 const defaultTUNName = "tun"
 

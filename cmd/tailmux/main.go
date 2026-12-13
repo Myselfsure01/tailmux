@@ -40,43 +40,43 @@ var (
 	selfUpdate    = ""
 )
 
-const usage = `tailmux: be on N tailnets at once.
+const usage = `tailmux：同时加入 N 个 tailnet。
 
-usage:
-  tailmux up [-v] [-tun]       run the daemon (SOCKS5, HTTP proxy, PAC, DNS);
-                               -tun also routes tailnets for every app (root)
-  tailmux setup                add tailnets and log in (interactive)
-  tailmux status               tailnets, routes and conflicts
-  tailmux peers [tailnet]      every device, and the name to reach it by
-  tailmux resolve <host>       which tailnet a host routes through, and why
-  tailmux exit-node [filter]   list exit nodes (yours and Mullvad's)
-  tailmux exit-node use <node> send everything else through it: a name,
-                               name.tailnet, IP, or a place ("se", "Tokyo")
-  tailmux exit-node off        go direct again
-  tailmux lock [tailnet]       Tailnet Lock: is this device signed, and how to sign it
-  tailmux nc <host> <port>     pipe stdio to host:port (ssh ProxyCommand)
+用法：
+  tailmux up [-v] [-tun]       运行守护进程（SOCKS5、HTTP 代理、PAC、DNS）；
+                               -tun 还为所有应用路由 tailnet 流量（需 root）
+  tailmux setup                添加 tailnet 并登录（交互式）
+  tailmux status               tailnet、路由与冲突
+  tailmux peers [tailnet]      所有设备，及其可达名称
+  tailmux resolve <host>       主机经哪个 tailnet 路由，及原因
+  tailmux exit-node [filter]   列出出口节点（自己的和 Mullvad 的）
+  tailmux exit-node use <node> 其余流量全部经它转发：名称、
+                               name.tailnet、IP，或地点（"se"、"Tokyo"）
+  tailmux exit-node off        恢复直连
+  tailmux lock [tailnet]       Tailnet Lock：本设备是否已签名，及如何签名
+  tailmux nc <host> <port>     将 stdio 管道到 host:port（ssh ProxyCommand）
   tailmux cli [-profile tailnet|'*'] <tailscale args>
-                               run any tailscale command against one
-                               tailnet, or each in turn
-  tailmux service install      run tailmux as a system service (Linux, Windows; needs root/admin)
+                               对一个 tailnet 运行任意 tailscale 命令，
+                               或依次对每个运行
+  tailmux service install      将 tailmux 作为系统服务运行（Linux、Windows；需 root/管理员）
   tailmux service uninstall|status
-  tailmux repair               re-apply routes and DNS, flush the DNS cache
-  tailmux update [-check]      install the latest release (or just check)
-  tailmux bar                  open the menu bar app (macOS)
-  tailmux example-config       print a starter config
+  tailmux repair               重新应用路由和 DNS，刷新 DNS 缓存
+  tailmux update [-check]      安装最新版本（或仅检查）
+  tailmux bar                  打开菜单栏应用（macOS）
+  tailmux example-config       打印一份起始配置
   tailmux version
 
-flags:
-  -config path   ($TAILMUX_CONFIG, else ~/.config/tailmux/config.json)
+选项：
+  -config path   ($TAILMUX_CONFIG，否则 ~/.config/tailmux/config.json)
 `
 
 func main() {
 	log.SetFlags(log.Ltime)
 	fs := flag.NewFlagSet("tailmux", flag.ExitOnError)
-	cfgPath := fs.String("config", configPath(), "config file")
-	verbose := fs.Bool("v", false, "verbose tailscale logs")
-	tunFlag := fs.Bool("tun", false, "route tailnet traffic for every app through a TUN device (needs root)")
-	stateDir := fs.String("state-dir", "", "where logins live (overrides the config)")
+	cfgPath := fs.String("config", configPath(), "配置文件")
+	verbose := fs.Bool("v", false, "详细的 tailscale 日志")
+	tunFlag := fs.Bool("tun", false, "通过 TUN 设备为所有应用路由 tailnet 流量（需 root）")
+	stateDir := fs.String("state-dir", "", "登录状态存放位置（覆盖配置）")
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usage) }
 
 	args := os.Args[1:]
@@ -124,7 +124,7 @@ func main() {
 	}
 	cfg, err := mux.LoadConfig(*cfgPath)
 	if err != nil {
-		log.Fatalf("%v\n(run `tailmux setup` to create it)", err)
+		log.Fatalf("%v\n（运行 `tailmux setup` 创建它）", err)
 	}
 
 	switch cmd {
@@ -184,9 +184,9 @@ func linkApp() {
 	path, wrote, err := syncApplicationsApp(true)
 	switch {
 	case err != nil:
-		fmt.Fprintf(os.Stderr, "couldn't put %s in /Applications: %v\n", appName, err)
+		fmt.Fprintf(os.Stderr, "无法将 %s 放入 /Applications：%v\n", appName, err)
 	case wrote:
-		fmt.Printf("put the menu bar app in %s (open it from Spotlight or Launchpad)\n", path)
+		fmt.Printf("已将菜单栏应用放入 %s（可从 Spotlight 或 Launchpad 打开）\n", path)
 	}
 }
 
@@ -209,7 +209,7 @@ func openBar() error {
 			return exec.Command("open", c).Run()
 		}
 	}
-	return fmt.Errorf("TailmuxBar.app not found (looked in %s); build it with macos/build-app.sh", strings.Join(cands, ", "))
+	return fmt.Errorf("未找到 TailmuxBar.app（已查找 %s）；用 macos/build-app.sh 构建它", strings.Join(cands, ", "))
 }
 
 // configPath picks $TAILMUX_CONFIG, then the path baked in at build time
@@ -236,7 +236,7 @@ func configPath() string {
 
 func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) error {
 	if cfg.TUN.Enabled && !privileged() {
-		return fmt.Errorf("tun mode needs root (Administrator on Windows): `sudo tailmux up -tun`, or install the service with `tailmux service install`")
+		return fmt.Errorf("TUN 模式需要 root（Windows 上为管理员）：`sudo tailmux up -tun`，或用 `tailmux service install` 安装服务")
 	}
 
 	log.SetOutput(io.MultiWriter(os.Stderr, mux.Logs))
@@ -244,16 +244,16 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 	// along. In the background: it can wait on a lock any user can hold.
 	go func() {
 		if path, wrote, err := syncApplicationsApp(false); err != nil {
-			log.Printf("menu bar app: %v", err)
+			log.Printf("菜单栏应用：%v", err)
 		} else if wrote {
-			log.Printf("menu bar app: updated %s", path)
+			log.Printf("菜单栏应用：已更新 %s", path)
 		}
 	}()
 	m := mux.New(cfg, mux.Options{Verbose: verbose})
 	m.ConfigPath = cfgPath
 	defer m.Close()
 	if err := m.PinStates(); err != nil {
-		log.Printf("config: recording state directories: %v", err)
+		log.Printf("配置：记录状态目录时出错：%v", err)
 	}
 
 	socksLn, err := net.Listen("tcp", cfg.SOCKS5)
@@ -275,7 +275,7 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 		log.Printf("dns      %s", cfg.DNS)
 	}
 	log.Printf("socks5   %s", cfg.SOCKS5)
-	log.Printf("http     %s  (proxy, /status, /resolve, /proxy.pac)", cfg.HTTP)
+	log.Printf("http     %s  （代理，/status、/resolve、/proxy.pac）", cfg.HTTP)
 
 	if err := m.Start(ctx); err != nil {
 		return err
@@ -295,15 +295,15 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 	for _, t := range cfg.Tailnets {
 		names = append(names, t.Name)
 	}
-	log.Printf("joining %d tailnets: %s", len(names), strings.Join(names, ", "))
+	log.Printf("正在加入 %d 个 tailnet：%s", len(names), strings.Join(names, ", "))
 
 	// Updates: check (and by default install) new releases; when the
 	// binary we were started as changes, shut down cleanly and re-exec.
 	restart := make(chan struct{})
 	invoked := update.InvokedPath()
 	if exe, err := filepath.EvalSymlinks(invoked); err == nil {
-		if err := update.CleanupOldKegs(exe, func(f string, a ...any) { log.Printf("update: "+f, a...) }); err != nil {
-			log.Printf("update: %v", err)
+		if err := update.CleanupOldKegs(exe, func(f string, a ...any) { log.Printf("更新："+f, a...) }); err != nil {
+			log.Printf("更新：%v", err)
 		}
 	}
 	if cfg.Updates.CheckEnabled() {
@@ -312,7 +312,7 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 		m.TriggerUpdate = func() error {
 			go func() {
 				if err := um.Install(context.Background()); err != nil {
-					log.Printf("update: %v", err)
+					log.Printf("更新：%v", err)
 				}
 			}()
 			return nil
@@ -326,10 +326,10 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 
 	select {
 	case <-ctx.Done():
-		log.Printf("shutting down")
+		log.Printf("正在关闭")
 		return nil
 	case <-restart:
-		log.Printf("restarting")
+		log.Printf("正在重启")
 		return errRestart{invoked}
 	}
 }
@@ -338,13 +338,13 @@ func up(ctx context.Context, cfg *mux.Config, cfgPath string, verbose bool) erro
 // resolver files, tailnet nodes) has run.
 type errRestart struct{ path string }
 
-func (e errRestart) Error() string { return "restart into " + e.path }
+func (e errRestart) Error() string { return "重启至 " + e.path }
 
 func apiGet(cfg *mux.Config, path string, v any) error {
 	c := &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{Proxy: nil}}
 	resp, err := c.Get("http://" + cfg.HTTP + path)
 	if err != nil {
-		return fmt.Errorf("is `tailmux up` running? %w", err)
+		return fmt.Errorf("`tailmux up` 在运行吗？%w", err)
 	}
 	defer resp.Body.Close()
 	return json.NewDecoder(resp.Body).Decode(v)
@@ -356,30 +356,30 @@ func status(cfg *mux.Config) error {
 		return err
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, "TAILNET\tSTATE\tSUFFIX\tSELF\tPEERS")
+	fmt.Fprintln(tw, "TAILNET\t状态\t后缀\t本机\t对等设备")
 	for _, t := range s.Tailnets {
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d online\n", t.Name, t.State, t.Suffix, strings.Join(t.SelfIPs, ","), t.Online, t.Peers)
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d 在线\n", t.Name, t.State, t.Suffix, strings.Join(t.SelfIPs, ","), t.Online, t.Peers)
 	}
 	tw.Flush()
 	if u, ok := s.Update.(map[string]any); ok && u["available"] == true {
-		fmt.Printf("\nupdate: tailmux %v is available (running %v); `tailmux update` or wait for auto-update\n", u["latest"], s.Version)
+		fmt.Printf("\n更新：tailmux %v 可用（正在运行 %v）；运行 `tailmux update` 或等待自动更新\n", u["latest"], s.Version)
 	}
 	if t, ok := s.TUN.(map[string]any); ok {
-		fmt.Printf("\ntun: %v, fake IPs %v, OS DNS %v\n", t["interface"], t["fake_range"], t["dns"])
+		fmt.Printf("\nTUN：%v，伪 IP %v，系统 DNS %v\n", t["interface"], t["fake_range"], t["dns"])
 	}
 	if e := s.ExitNode; e != nil {
-		state := "in use"
+		state := "使用中"
 		if !e.Active {
-			state = "not usable, traffic outside your tailnets is blocked: " + e.Error
+			state = "不可用，tailnet 之外的流量已被阻断：" + e.Error
 		}
-		fmt.Printf("\nexit node: %s via %s (%s)\n", cmpOr(e.Name, e.Node), e.Tailnet, state)
+		fmt.Printf("\n出口节点：%s，经 %s（%s）\n", cmpOr(e.Name, e.Node), e.Tailnet, state)
 	}
 	for _, t := range s.Tailnets {
 		if t.AuthURL != "" {
-			fmt.Printf("\n%s needs login: %s\n", t.Name, t.AuthURL)
+			fmt.Printf("\n%s 需要登录：%s\n", t.Name, t.AuthURL)
 		}
 		if l := t.Lock; l != nil && !l.Signed {
-			fmt.Printf("\n%s uses Tailnet Lock and this device isn't signed yet; on a signing device run:\n  %s\n", t.Name, l.SignCommand)
+			fmt.Printf("\n%s 使用 Tailnet Lock，本设备尚未签名；在签名设备上运行：\n  %s\n", t.Name, l.SignCommand)
 		}
 		if t.ServeError != "" {
 			fmt.Printf("\n%s %s\n", t.Name, t.ServeError)
@@ -387,19 +387,19 @@ func status(cfg *mux.Config) error {
 		if len(t.Routes) > 0 || len(t.SplitDNS) > 0 {
 			fmt.Printf("\n%s:\n", t.Name)
 			for _, r := range t.Routes {
-				fmt.Printf("  route  %s\n", r)
+				fmt.Printf("  路由  %s\n", r)
 			}
 			for _, d := range t.SplitDNS {
-				fmt.Printf("  dns    %s\n", d)
+				fmt.Printf("  DNS   %s\n", d)
 			}
 		}
 	}
 	if len(s.Conflicts) > 0 {
-		fmt.Println("\nconflicts (claimed by several tailnets):")
+		fmt.Println("\n冲突（被多个 tailnet 声明）：")
 		for _, c := range s.Conflicts {
-			how := "priority"
+			how := "优先级"
 			if c.Pinned {
-				how = "pinned"
+				how = "已固定"
 			}
 			fmt.Printf("  %-20s %s -> %s (%s)\n", c.What, strings.Join(c.Tailnets, ","), c.Winner, how)
 		}
@@ -412,14 +412,14 @@ func repair(cfg *mux.Config) error {
 	req.Header.Set("X-Tailmux", "1")
 	resp, err := (&http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{Proxy: nil}}).Do(req)
 	if err != nil {
-		return fmt.Errorf("is `tailmux up` running? %w", err)
+		return fmt.Errorf("`tailmux up` 在运行吗？%w", err)
 	}
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("%s", strings.TrimSpace(string(b)))
 	}
-	fmt.Println("routes and DNS re-applied, DNS cache flushed")
+	fmt.Println("路由和 DNS 已重新应用，DNS 缓存已刷新")
 	return nil
 }
 
@@ -432,10 +432,10 @@ func runUpdate(cfg *mux.Config, args []string) error {
 		return err
 	}
 	if !update.Newer(version, rel.Version()) {
-		fmt.Printf("tailmux %s is up to date (latest %s)\n", version, rel.Version())
+		fmt.Printf("tailmux %s 已是最新（最新版 %s）\n", version, rel.Version())
 		return nil
 	}
-	fmt.Printf("tailmux %s is available (you have %s): %s\n", rel.Version(), version, rel.URL)
+	fmt.Printf("tailmux %s 可用（你的是 %s）：%s\n", rel.Version(), version, rel.URL)
 	if len(args) > 0 && (args[0] == "-check" || args[0] == "--check") {
 		return nil
 	}
@@ -443,7 +443,7 @@ func runUpdate(cfg *mux.Config, args []string) error {
 	if err := update.Install(ctx, rel, um.Exe, func(f string, a ...any) { fmt.Printf(f+"\n", a...) }); err != nil {
 		return err
 	}
-	fmt.Println("done; a running daemon restarts onto it within a few seconds")
+	fmt.Println("完成；运行中的守护进程会在几秒内重启到新版本")
 	return nil
 }
 
@@ -453,14 +453,14 @@ func peers(cfg *mux.Config, only string) error {
 		return err
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, "NAME\tADDRESS\tSTATUS\tROUTES")
+	fmt.Fprintln(tw, "名称\t地址\t状态\t路由")
 	for _, p := range ps {
 		if only != "" && p.Tailnet != only {
 			continue
 		}
-		st := "offline"
+		st := "离线"
 		if p.Online {
-			st = "online"
+			st = "在线"
 		}
 		addr := ""
 		if len(p.IPs) > 0 {
@@ -482,11 +482,11 @@ func lockStatus(cfg *mux.Config, only string) error {
 		}
 		switch k := l.Lock; {
 		case k == nil:
-			fmt.Printf("%s: Tailnet Lock is off\n", l.Tailnet)
+			fmt.Printf("%s：Tailnet Lock 已关闭\n", l.Tailnet)
 		case k.Signed:
-			fmt.Printf("%s: Tailnet Lock is on; this device is signed (%d trusted keys)\n  node key  %s\n  lock key  %s\n", l.Tailnet, k.TrustedKeys, k.NodeKey, k.PublicKey)
+			fmt.Printf("%s：Tailnet Lock 已开启；本设备已签名（%d 个受信任密钥）\n  节点密钥  %s\n  锁定密钥  %s\n", l.Tailnet, k.TrustedKeys, k.NodeKey, k.PublicKey)
 		default:
-			fmt.Printf("%s: Tailnet Lock is on and this device is NOT signed, so the tailnet's devices ignore it.\n  On a signing device run:\n    %s\n", l.Tailnet, k.SignCommand)
+			fmt.Printf("%s：Tailnet Lock 已开启且本设备未签名，因此该 tailnet 的设备会忽略它。\n  在签名设备上运行：\n    %s\n", l.Tailnet, k.SignCommand)
 		}
 	}
 	return nil

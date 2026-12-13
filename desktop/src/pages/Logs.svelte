@@ -17,15 +17,15 @@
   }
 </script>
 
-<PageHeader title="Logs" subtitle="{lines.length} entries · Newest at the bottom">
-  <input class="field" type="search" bind:value={query} placeholder="Filter logs" aria-label="Filter logs" />
-  <button class="btn" disabled={!lines.length} onclick={() => manager.copy(lines.join("\n"))}><Icon name="copy" />{query ? "Copy filtered" : "Copy all"}</button>
+<PageHeader title="日志" subtitle="{lines.length} 条 · 最新在底部">
+  <input class="field" type="search" bind:value={query} placeholder="筛选日志" aria-label="筛选日志" />
+  <button class="btn" disabled={!lines.length} onclick={() => manager.copy(lines.join("\n"))}><Icon name="copy" />{query ? "复制筛选结果" : "复制全部"}</button>
 </PageHeader>
 <div class="log console selectable" bind:this={box} {onscroll}>
   {#each lines as line}
     <LogLine {line} />
   {:else}
-    <div>{query ? "No matching entries" : "Waiting for service activity…"}</div>
+    <div>{query ? "没有匹配的日志" : "等待服务活动…"}</div>
   {/each}
 </div>
 

@@ -60,7 +60,7 @@ func TestListEditing(t *testing.T) {
 	if err != nil || names(back) != "a,b" || !back.TUN.Enabled {
 		t.Fatalf("round trip: %+v %v", back, err)
 	}
-	if v := m.View().Content; !strings.Contains(v, "TUN mode") || !strings.Contains(v, "a add") {
+	if v := m.View().Content; !strings.Contains(v, "TUN 模式") || !strings.Contains(v, "a 添加") {
 		t.Fatalf("view:\n%s", v)
 	}
 	press(m, "a")
@@ -124,7 +124,7 @@ func TestLogin(t *testing.T) {
 	lab.Eventually(t, "both tailnets connected", 60*time.Second, func() error {
 		m.Update(tickMsg(time.Now()))
 		v := m.View().Content
-		if !strings.Contains(v, "All 2 tailnets connected") {
+		if !strings.Contains(v, "全部 2 个 tailnet 已连接") {
 			return fmt.Errorf("not yet:\n%s", v)
 		}
 		return nil
@@ -155,7 +155,7 @@ func TestLogin(t *testing.T) {
 	})
 
 	press(m, "esc")
-	if m.screen != screenList || !strings.Contains(m.note, "2 of 2") {
+	if m.screen != screenList || !strings.Contains(m.note, "2/2 个 tailnet 已登录") {
 		t.Fatalf("after login: screen=%v note=%q", m.screen, m.note)
 	}
 }
